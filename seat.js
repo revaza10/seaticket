@@ -1,5 +1,6 @@
-const service=window.supabase?.createClient('https://teujuxvhmdiffluxmfca.supabase.co','sb_publishable_SVTcG5ajHA4BaXi1a8TxLg_LjilSFUo',{auth:{storageKey:'seaticket-session-v2'}})
+const service=window.supabase?.createClient('https://teujuxvhmdiffluxmfca.supabase.co','sb_publishable_SVTcG5ajHA4BaXi1a8TxLg_LjilSFUo',{auth:{flowType:location.hash.includes('access_token=')?'implicit':'pkce',storageKey:'seaticket-session-v2'}})
 let signed=false,ready=false,refreshing=false,resetFlow=location.hash.includes('type=recovery'),invitation=new URLSearchParams(location.search).get('invite')
+service?.auth.onAuthStateChange?.(event=>{if(event==='PASSWORD_RECOVERY')resetFlow=true})
 const originPage='https://revaza10.github.io/seaticket/'
 function tip(text){$('demoNotice').textContent=text}
 function passwordForm(mode){
@@ -13,7 +14,7 @@ btn.disabled=true;msg.textContent='დაელოდე…'
 try{
 let {data,error}=await (reset?service.auth.updateUser({password}):forgot?service.auth.resetPasswordForEmail(email,{redirectTo:originPage}):reg?service.auth.signUp({email,password,options:{data:{full_name:f.elements.displayName.value.trim()},emailRedirectTo:originPage}}):service.auth.signInWithPassword({email,password}))
 if(error){msg.textContent=error.status===429?'ცოტა ხანში სცადე ხელახლა':error.code==='email_not_confirmed'?'დაადასტურე ელფოსტა':mode==='login'?'შეამოწმე ელფოსტა და პაროლი':'მოთხოვნა ვერ შესრულდა. შეამოწმე მონაცემები და სცადე ხელახლა.';return}
-if(forgot||reg&&!data.session){msg.textContent='შეამოწმე ელფოსტა და სპამის საქაღალდე. წერილის მიღების შემთხვევაში გახსენი ბმული.';return}
+if(forgot||reg&&!data.session){msg.textContent='ბმული გახსენი ამავე ბრაუზერში. შეამოწმე ელფოსტა და სპამის საქაღალდე. წერილის მიღების შემთხვევაში გახსენი ბმული.';return}
 resetFlow=false;d.close();await connectOnline()
 }catch{msg.textContent='კავშირი ვერ დამყარდა. სცადე ხელახლა.'}finally{btn.disabled=false}
 }}

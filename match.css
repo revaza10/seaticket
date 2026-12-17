@@ -208,3 +208,22 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #d .voucher b{font:700 20px monospace;border-top:2px dashed #bacde8;padding-top:12px;letter-spacing:2px}
 #d #orderItem:disabled{opacity:.5}
 @media(max-width:500px){#d:has(.market){padding:14px}#d .products{gap:7px}#d .product{padding:8px}#d .product strong{font-size:13px}#d:has(.market) h2{font-size:18px}}
+#site .badge.actualBadge,#d .badge.actualBadge,#bill .badge.actualBadge{object-fit:contain;clip-path:none!important;background:transparent!important;border:0;box-shadow:none;transform:none;flex:none;display:inline-block;vertical-align:middle}
+#site .actual{margin:22px 0 16px;min-width:0}
+#site .actualTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#site .actualTop h2{font-size:clamp(17px,2vw,24px);margin:0}
+#site .actual a{color:#335caa;font-size:12px}
+#site .recent{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}
+#site .recent button{display:grid;gap:10px;justify-items:center;scroll-snap-align:start;padding:16px 8px;color:#172c52;border:1px solid #dfe7f2;border-radius:18px;background:white;font-size:13px;white-space:normal}
+#site .recent button:hover{border-color:#407cff;background:#f1f6ff}
+#site .recent span{display:flex;align-items:center;gap:15px}
+#site .recent small{color:#526885;font-size:12px}
+#site .recent strong{font-size:21px}
+#site .recent .actualBadge{width:38px;height:38px}
+#d .kitShot{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:13px;background:#f5f7fb}
+#d .single .kitShot{max-width:310px;justify-self:center}
+#d .kitFallback .actualBadge{width:70px;height:70px;margin:auto;display:block}
+#d .kitFallback{text-align:center;padding:15px}
+#d .single a{color:#154eb6}
+#d .market .cats{flex-wrap:wrap}
+#shop #plot [aria-disabled=true]{pointer-events:auto;opacity:1}

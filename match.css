@@ -158,3 +158,31 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #d #demoCode{font:600 21px monospace;letter-spacing:2px;text-align:center;padding:14px 4px;max-width:100%;border-radius:14px}
 #d .wallet small:not(.plastic small){color:#53647b;line-height:1.55}
 #d .wallet button:disabled{opacity:.55;cursor:not-allowed}
+#site #page .fanLink,#d .fanLink{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0;padding:13px 16px;border:1px solid #d7e5ff;background:linear-gradient(100deg,#edf4ff,#f8faff);color:#153569;border-radius:17px;font-size:14px;text-align:left}
+#site #page .fanLink b,#d .fanLink b{background:#235add;color:white;line-height:32px;width:32px;flex:none;text-align:center;border-radius:11px;font-size:20px}
+#site #page .fanLink strong,#d .fanLink strong{margin-left:auto;color:#174ebf;font-size:13px;text-align:right}
+#d .fans{display:grid;gap:15px;font-size:14px;line-height:1.6}
+#d .fanHero{display:grid;gap:6px;padding:22px;background:radial-gradient(circle at 95% 0,#548aff,transparent 55%),linear-gradient(125deg,#0c2154,#154acc);color:white;border-radius:22px}
+#d .fanHero strong{font-size:29px;color:white;overflow-wrap:anywhere}
+#d .fanHero span{font:bold 11px Arial;letter-spacing:2px;color:#fff}
+#d .fanHero small{color:white}
+#d .fanHero progress{width:100%;accent-color:#a6eccf;height:9px}
+#d .gold{background:linear-gradient(110deg,#241b12,#815627);border:2px solid #ebc47c}
+#d:has(.gold) .identity b{outline:3px solid #e5b65e}
+#d .fans summary{cursor:pointer;color:#1848af;font-weight:bold}
+#d .fanTabs{display:flex;gap:4px;background:#f0f4fa;padding:4px;border-radius:14px}
+#d .fanTabs button{flex:1;background:none;border:none;font-size:13px;padding:8px}
+#d .fanTabs button[aria-pressed=true]{background:white;color:#1b56d5;box-shadow:0 2px 8px #16234812}
+#d .prize,#d .pointRow{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #e1e8f2}
+#d .pointRow{justify-content:space-between}
+#d .emblem{flex:none;width:72px;height:90px;display:grid;place-items:center;background:linear-gradient(140deg,#458dff,#123995);border-radius:16px;color:white;font:italic 900 32px Arial}
+#d .e1{background:repeating-linear-gradient(90deg,#11604c 0 12px,#167f63 12px 24px)}
+#d .e2{background:linear-gradient(140deg,#392618,#a26e32);color:#ffdc91}
+#d .prize p{font-size:13px;color:#4d617d;margin:4px 0 9px}
+#d .prize button{font-size:13px;padding:9px 12px;color:#154eb6;background:#eef4ff;border:0}
+#d .prize button:disabled{color:#53657b;background:#eff2f6;cursor:default;opacity:1}
+#d section.bluePass{border:2px solid #245be4;background:linear-gradient(#e2efff,white);border-top:12px solid #245be4;border-radius:18px;padding:18px}
+#d .bluePass svg{background:white}
+#d #shirt{width:160px;height:auto;border-radius:16px;justify-self:center}
+#d .fans select{width:100%}
+@media(max-width:560px){#site #page .fanLink,#d .fanLink{font-size:12px;padding:10px;gap:7px}#d .emblem{width:54px;height:78px}#d .prize{gap:10px}}

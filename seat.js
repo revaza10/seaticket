@@ -58,7 +58,7 @@ invitation=null;history.replaceState(null,'',location.pathname);await reloadSeat
 }
 function passport(){
 let used=u.tickets.filter(t=>t.used),games=new Set(used.map(t=>unpack(t.x).m)),venues=[...games].map(i=>catalog[i].place)
-show('გულშემატკივრის პასპორტი','<p>სატესტო QR-ით აღრიცხული დასწრება</p><h2>'+games.size+' მატჩი · '+new Set(venues).size+' სტადიონი</h2>'+catalog.map((v,i)=>'<section>'+(games.has(i)?'✓ ':'○ ')+v.place+'</section>').join('')+'<p>შენახული მატჩები · '+u.saved.length+'</p><button class=go onclick="historyView()">ჩემი ბილეთები</button>')
+show('გულშემატკივრის პასპორტი',fanStrip()+(fanStats().owned.includes(2)?'<div class="fanHero gold"><span>SEATICKET GOLD</span><strong>'+esc(u.name)+'</strong></div>':'')+'<p>სატესტო QR-ით აღრიცხული დასწრება</p><h2>'+games.size+' მატჩი · '+new Set(venues).size+' სტადიონი</h2>'+catalog.map((v,i)=>'<section>'+(games.has(i)?'✓ ':'○ ')+v.place+'</section>').join('')+'<p>შენახული მატჩები · '+u.saved.length+'</p><button class=go onclick="historyView()">ჩემი ბილეთები</button>')
 }
 function guestHistory(){
 let old=JSON.parse(localStorage.getItem('seaticket.demo.v1')||'null')
@@ -156,7 +156,7 @@ u.saved.filter(j=>catalog[j]).map(j=>'<button class=wide onclick="detailsPage('+
 '<p>სატესტო ბარათები · თანხა არ ჩამოგეჭრება</p>'+cards()]
 show('ჩემი პროფილი',`<section class="myPanel"><div class="identity"><b>${esc((u.name||'ფ')[0])}</b><div><strong>${esc(u.name)}</strong><br><small>${esc(uid)}</small></div></div>
 <button class="go wide" onclick="historyView()">ჩემი ბილეთები · ${u.tickets.length}</button>
-<nav>${['პროფილი','რჩეულები','ბარათები'].map((t,i)=>'<button aria-pressed="'+(i===tab)+'" onclick="profile('+i+')">'+t+'</button>').join('')}</nav>
+${fanStrip()}<nav>${['პროფილი','რჩეულები','ბარათები'].map((t,i)=>'<button aria-pressed="'+(i===tab)+'" onclick="profile('+i+')">'+t+'</button>').join('')}</nav>
 <div class="pane">${panes[tab]}</div><footer><button onclick="passport()">პასპორტი</button><button onclick="guestHistory()">სტუმრის არქივი</button><button onclick="logOut()">გასვლა</button></footer></section>`)
 }
 let posterIndex=0,posterPaused=false,posterNext=0,posterStart
@@ -287,4 +287,86 @@ historyView('✓ სატესტო გადახდა · '+sum+' ₾ → 
 }
 return navigator.locks?navigator.locks.request(store,charge):charge()
 })
+}
+
+const prizes=[
+ ['✦','ლურჯი ბილეთი','ახალი დიზაინი ყველა შენი QR ბილეთისთვის',150],
+ ['10','ჩემი მაისური','ტელეფონის ფონი შენი სახელით და ნომრით',200],
+ ['♛','ოქროს პასპორტი','პროფილის ოქროს ჩარჩო და პერსონალური პასპორტი',350]
+]
+function fanStats(){
+const games=new Map(),groups=new Map(),seen=new Set()
+for(const t of u?.tickets||[]){
+ if(!t.used||seen.has(t.id))continue
+ seen.add(t.id)
+ const j=unpack(t.x).m
+ if(!catalog[j])continue
+ games.set(j,[2,4].includes(j)?200:100)
+ if(t.tx){let k=j+'-'+t.tx;groups.set(k,(groups.get(k)||0)+1)}
+}
+let entries=games.size?[['პირველი დასწრება',100]]:[]
+for(let [j,n] of games)entries.push([catalog[j].title,n])
+if([...groups.values()].some(n=>n>=3))entries.push(['ერთად ტრიბუნაზე',50])
+const earned=entries.reduce((a,b)=>a+b[1],0),key='seaticket-fan-v1:'+uid
+let owned=[]
+try{owned=JSON.parse(localStorage.getItem(key)||'[]').filter((i,k,l)=>Number.isInteger(i)&&prizes[i]&&l.indexOf(i)===k)}catch{}
+return {earned,entries,owned,key,games:games.size,balance:earned-owned.reduce((s,i)=>s+prizes[i][3],0)}
+}
+function fanStrip(){
+let f=fanStats()
+return `<button class="fanLink" onclick="fanShop()"><b>✦</b><span>ერთგულების მაღაზია</span><strong>${u?f.balance+' ქულა':'დააგროვე ქულები'}　›</strong></button>`
+}
+function fanShop(tab=0,note=''){
+const f=fanStats(),level=f.games>=4?'ტრიბუნის ლიდერი':f.games>=2?'ერთგული ქომაგი':'ქომაგი'
+const next=prizes.find((p,i)=>!f.owned.includes(i)&&p[3]>f.balance)
+const rules=`<details><summary>როგორ ვაგროვებ ქულებს?</summary><p>პირველი დასწრება +100 ბონუსი. თითო მატჩზე პირველი გამოყენებული QR ბილეთი +100, ქუთაისსა და ფოთში კი +200. ერთ მატჩზე ქულები ერთხელ გერიცხება.</p><p>ერთ შეკვეთაში იმავე მატჩის 3 გამოყენებული ბილეთი დამატებით 50 ქულას გაძლევს ერთხელ, მთელი სეზონის განმავლობაში.</p><button onclick="gatePage()">სატესტო QR-ის შემოწმება</button></details>`
+const items=prizes.map(([symbol,title,desc,price],i)=>{
+let has=f.owned.includes(i),missing=price-f.balance
+return `<div class="prize"><div class="emblem e${i}">${symbol}</div><div><strong>${title}</strong><p>${desc}</p><button ${has?'onclick="usePrize('+i+')"':!u?'onclick="auth()"':missing>0?'disabled':'onclick="confirmPrize('+i+')"'}>${has?['ბილეთები','ფონის შექმნა','პასპორტი'][i]:!u?'შესვლა · '+price+' ქულა':missing>0?price+' ქულა · გაკლია '+missing:price+' ქულა · გაცვლა'}</button></div></div>`
+}).join('')
+const rows=[...f.entries,...f.owned.map(i=>[prizes[i][1],-prizes[i][3]])].map(([name,n])=>'<div class="pointRow"><span>'+esc(name)+'</span><b>'+(n>0?'+':'')+n+'</b></div>').join('')
+show('ერთგულების მაღაზია',`<div class="fans"><div class="fanHero ${f.owned.includes(2)?'gold':''}"><span>SEATICKET　/　2027</span><strong>${f.balance} ქულა</strong><div>${level} · ${f.games} მატჩი</div>${next?'<progress value="'+f.balance+'" max="'+next[3]+'"></progress><small>'+next[0]+' · კიდევ '+(next[3]-f.balance)+' ქულა</small>':''}</div>
+${note?'<p role=status>'+esc(note)+'</p>':''}
+${rules}<div class="fanTabs"><button aria-pressed="${!tab}" onclick="fanShop()">ჯილდოები</button><button aria-pressed="${!!tab}" onclick="fanShop(1)">ქულების ისტორია</button></div>
+${tab?rows||'<p>პირველი დასწრების შემდეგ ქულები აქ გამოჩნდება.</p>':items}
+<small>სატესტო სეზონი · გაცვლილი ჯილდოები ინახება ამ ბრაუზერში. ქულები ფულზე არ იცვლება.</small></div>`)
+}
+function confirmPrize(i){
+let p=prizes[i],f=fanStats()
+if(!u||!p||f.owned.includes(i)||f.balance<p[3])return fanShop()
+show(p[1],`<div class="fans"><div class="emblem e${i}">${p[0]}</div><p>${p[2]}</p><p>დაიხარჯება ${p[3]} ქულა. დაგრჩება ${f.balance-p[3]} ქულა.</p><button class="go wide" id=redeem>გაცვლის დადასტურება</button><button class=wide onclick="fanShop()">გაუქმება</button></div>`)
+$('redeem').onclick=async e=>{
+e.currentTarget.disabled=true
+const run=()=>{
+let current=fanStats()
+if(!u||current.key!==f.key||current.balance<p[3]||current.owned.includes(i))return fanShop()
+try{localStorage.setItem(f.key,JSON.stringify([...current.owned,i]))}catch{return fanShop(0,'შენახვა ვერ მოხერხდა. ქულები არ დახარჯულა.')}
+fanShop(0,'✓ '+p[1]+' მიღებულია')
+}
+return navigator.locks?navigator.locks.request(f.key,run):run()
+}
+}
+function usePrize(i){
+if(!u||!fanStats().owned.includes(i))return fanShop()
+if(i===0)return historyView()
+if(i===2)return passport()
+show('ჩემი მაისური',`<div class="fans"><canvas id=shirt width=1080 height=1920></canvas><label>სახელი<input id=fanName maxlength=16 value="${esc(u.name||'ქომაგი')}"></label><label>ნომერი<input id=fanNumber type=number min=1 max=99 value=10></label><label>კლუბი<select id=fanClub>${clubs.map((x,j)=>'<option value="'+j+'">'+esc(x)+'</option>').join('')}</select></label><button class="go wide" id=fanDownload>ფონის ჩამოტვირთვა · PNG</button><button onclick="fanShop()">← მაღაზია</button></div>`)
+let canvas=$('shirt'),ctx=canvas.getContext('2d')
+function draw(){
+let j=+$('fanClub').value,g=ctx.createLinearGradient(0,0,850,1920)
+g.addColorStop(0,'#091325');g.addColorStop(.56,colors[j]);g.addColorStop(1,'#071022')
+ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920)
+ctx.fillStyle='#ffffff0e';for(let x=0;x<1080;x+=120)ctx.fillRect(x,0,60,1920)
+ctx.fillStyle='#ffffff';ctx.textAlign='center'
+for(let [size,y,t] of [[48,460,clubs[j]],[88,750,$('fanName').value.toUpperCase()],[490,1210,Math.min(99,Math.max(1,Math.floor(+$('fanNumber').value)||1))],[40,1650,'SEATICKET    /    2027']]){
+ctx.font='900 '+size+'px Arial, sans-serif';ctx.fillText(t,540,y,940)
+}
+}
+canvas.parentNode.oninput=draw;draw()
+$('fanDownload').onclick=()=>{let a=document.createElement('a');a.href=canvas.toDataURL();a.download='seaticket-2027.png';a.click()}
+}
+function demoAttendance(id){
+const ticket=u?.tickets.find(t=>t.id===id&&!t.used)
+if(!ticket)return historyView()
+gateId=unpack(ticket.x).m;validate();$('code').value=id
 }

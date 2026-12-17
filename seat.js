@@ -73,7 +73,7 @@ setInterval(tickGame,60000)
 setInterval(async()=>{
 if(refreshing||!ready||document.hidden||d.open)return
 refreshing=true
-try{let r=await seatRequest('me');if(!!r.user!==!!u||r.user?.id!==u?.id||!shopEl.hidden||JSON.stringify(r.user?.tickets)!==JSON.stringify(u?.tickets)){if(!d.open)accept(r)}}catch{tip('კავშირი გაწყდა · ადგილები შეიძლება შეიცვალოს')}finally{refreshing=false}
+try{let before=pending;await before;if(before!==pending)return;let r=await seatRequest('me');if(before!==pending)return;if(!!r.user!==!!u||r.user?.id!==u?.id||JSON.stringify(r.locks)!==JSON.stringify(locks)||JSON.stringify(r.sold)!==JSON.stringify(db.sold)||JSON.stringify(r.user?.tickets)!==JSON.stringify(u?.tickets)){if(!d.open)accept(r)}}catch{tip('კავშირი გაწყდა · ადგილები შეიძლება შეიცვალოს')}finally{refreshing=false}
 },12000)
 function toggleLight(btn){
 let night=shopEl.classList.toggle('evening')
@@ -85,3 +85,24 @@ let item=new URLSearchParams(location.search).get('match')
 if(item!==null&&/^[0-4]$/.test(item))detailsPage(+item)
 }
 function shareGame(i){let url=originPage+'?match='+i;show('მატჩის გაზიარება','<p>'+catalog[i].title+'</p><input readonly id=inviteURL value="'+url+'"><button class=go onclick="copyLink(this)">ბმულის კოპირება</button>')}
+async function seatReviews(place,write=false){
+let p=unpack(place)
+show('ხედები ტრიბუნიდან','<b>'+labelSeat(p)+'</b><p id=reviewStatus>იტვირთება…</p><div id=gallery></div>'+(write?'<form id=feedbackForm><label>შენი შეფასება<select name=stars><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>საკუთარი ფოტო (არასავალდებულო)<input type=file name=photo accept="image/jpeg,image/png,image/webp"></label><p>ფოტო გამოჩნდება შემოწმების შემდეგ. ატვირთე მხოლოდ შენი კადრი პირადი მონაცემების გარეშე. ახალი შეფასება ძველს შეცვლის.</p><button class=go>შეფასების შენახვა</button></form>':'<p>შეფასების დამატება შეგიძლია გამოყენებული ბილეთიდან.</p>'))
+let status=$('reviewStatus'),gallery=$('gallery')
+async function send(stars=null,image_data=null){
+let {data,error}=await service.rpc('seat_feedback',{place,stars,image_data})
+if(error||!data){status.textContent='მონაცემები მიუწვდომელია';return}
+status.textContent=(stars?'შენახულია · ':'')+(data.votes?data.stars+' / 5 · '+data.votes+' შეფასება':'ჯერ არ შეფასებულა')
+gallery.replaceChildren()
+for(let src of data.images){if(!src.startsWith('data:image/jpeg;base64,'))continue;let pic=new Image();pic.alt=labelSeat(p);pic.style='width:100%;border-radius:12px';pic.src=src;gallery.append(pic)}
+}
+if(write)$('feedbackForm').onsubmit=async e=>{
+e.preventDefault();let f=e.currentTarget,btn=f.querySelector('button'),file=f.elements.photo.files[0],src=null;btn.disabled=true
+try{if(file){if(file.size>12000000||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error()
+let img=await createImageBitmap(file),canvas=document.createElement('canvas'),factor=Math.min(1,750/Math.max(img.width,img.height));canvas.width=img.width*factor;canvas.height=img.height*factor;canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close()
+for(let q of [.82,.65,.48,.33]){src=canvas.toDataURL('image/jpeg',q);if(src.length<140000)break}
+if(src.length>=140000)throw Error()}
+await send(+f.elements.stars.value,src)
+}catch{status.textContent='სცადე მცირე ზომის JPG ან PNG ფოტო'}finally{btn.disabled=false}}
+await send()
+}

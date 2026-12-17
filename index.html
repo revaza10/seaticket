@@ -448,7 +448,7 @@ html{scroll-behavior:smooth}
 #shop #map g[role] circle{transition:scale .2s,fill .2s}
 }
 </style><dialog id=d><button style="float:right" onclick="d.close()">✕</button><div id=content></div></dialog>
-<link rel="stylesheet" href="./match.css"><script src="./supabase.js"></script><script src="./seat.js"></script><script>
+<link rel="stylesheet" href="./match.css?v=3"><script src="./supabase.js"></script><script src="./seat.js?v=3"></script><script>
 const $=id=>document.getElementById(id), arenas=[
 ['დინამო არენა','დინამო თბილისი — ტორპედო',2,92,55,.9,'#489bea'],
 ['ბათუმი არენა','დინამო ბათუმი — დილა',2,68,46,.63,'#62cbff'],
@@ -538,7 +538,7 @@ if(!to||!basket.length)return alert('მიუთითე სატესტო
 let sum=total(),r=await api('buy',{keys:basket,card,to});accept(r)
 if(!r.ok){alert('ჯავშანი შეიცვალა ან ვადა გავიდა');return cart()}
 if(!shopEl.hidden)dismiss();historyView('სატესტო გადახდა დასრულდა · '+sum+' ₾ → '+esc(to))}
-function historyView(note=''){if(!u)return auth();show('ჩემი ბილეთები','<b>'+note+'</b><p><button onclick="window.print()">ბეჭდვა / PDF</button></p>'+(u.tickets.map(t=>'<section>DEMO · '+(t.used?'გამოყენებულია':'აქტიური')+'<br><button data-id="'+t.id+'" onclick="downloadTicket(this.dataset.id)">ჩამოტვირთვა</button><br>'+desc(paidSeat(t))+(t.used?'':'<br><button data-seat="'+t.x+'" onclick="shareSeat(this.dataset.seat)">გადაცემა</button>')+qr(t.id)+'<center>'+t.id+'</center><small>'+t.time+' · '+t.card+' → '+esc(t.to)+'<br>ტრანზაქცია '+(t.tx||'—')+'</small></section>').join('')||'ჯერ არ შეგიძენია'))}
+function historyView(note=''){if(!u)return auth();show('ჩემი ბილეთები','<b>'+note+'</b><p><button onclick="window.print()">ბეჭდვა / PDF</button></p>'+(u.tickets.map(t=>'<section>DEMO · '+(t.used?'გამოყენებულია':'აქტიური')+'<br><button data-id="'+t.id+'" onclick="downloadTicket(this.dataset.id)">ჩამოტვირთვა</button><br>'+desc(paidSeat(t))+(t.used?'<br><button data-seat="'+t.x+'" onclick="seatReviews(this.dataset.seat,true)">შეფასება და ფოტო</button>':'<br><button data-seat="'+t.x+'" onclick="shareSeat(this.dataset.seat)">გადაცემა</button>')+qr(t.id)+'<center>'+t.id+'</center><small>'+t.time+' · '+t.card+' → '+esc(t.to)+'<br>ტრანზაქცია '+(t.tx||'—')+'</small></section>').join('')||'ჯერ არ შეგიძენია'))}
 const owner='me';let locks={}
 function busy(p){let v=locks[key(p)];return v&&v.until>Date.now()&&v.owner!==owner}
 function exclusive(fn){return queue(fn)}
@@ -566,8 +566,8 @@ $('summary').innerHTML=basket.length?'<button class="wide go" onclick="cart()">�
 }
 function validate(){if(!u)return auth();show('ბილეთის კონტროლი','<p>შეამოწმე მხოლოდ საკუთარი სატესტო ბილეთი. შეიყვანე QR კოდის ქვეშ მითითებული ნომერი. დადასტურებისას ბილეთი გამოყენებულად მოინიშნება.</p><input id=code maxlength=16><button onclick="checkTicket()">შემოწმება</button><p id=result></p>')}
 function checkTicket(){let code=$('code').value.trim();return queue(async()=>{
-let r=await api('scan',{code,game:gateId});accept(r)
-if($('result'))$('result').textContent=r.ok?'სატესტო ბილეთი გამოყენებულია':'შეამოწმე მატჩი და კოდი. მოქმედებს მხოლოდ შენს გამოუყენებელ ბილეთზე.'})}
+let r=await api('scan',{code,game:unpack(u.tickets.find(t=>t.id===code)?.x||'0-1-1-1-1').m});accept(r)
+if($('result'))$('result').textContent=r.ok?'სატესტო ბილეთი გამოყენებულია · შეფასება შეგიძლია შენს ბილეთებში':'შეამოწმე მატჩი და კოდი. მოქმედებს მხოლოდ შენს გამოუყენებელ ბილეთზე.'})}
 function paidSeat(t){let p=unpack(t.x);p.paid=t.paid??cost(p);return p}
 function downloadTicket(id){
 let t=u.tickets.find(v=>v.id===id),el=document.createElement('a')
@@ -776,7 +776,7 @@ let width=Math.max(...group.map(p=>Math.abs((p.v[0]-center[0])*Math.cos(angle)-(
 $('zone').value=t*100+k;rows()
 moveCamera(from,'stand',1280,()=>{
 stand={k,t,center,width,group,angle,both}
-yaw=angle;pitch=.52;dist=32;fov=1
+yaw=angle;pitch=.52;dist=32;fov=both?1:1.14
 $('view3').hidden=false;paint();draw()})
 }
 function standPose(){
@@ -816,7 +816,7 @@ $('orbitNote').textContent=hoverChair?labelSeat(hoverChair)+' · '+(taken(hoverC
 
 let hoverZone=0
 function markStand(project,scale,cam,deck=0){
-if(!deck&&stand&&a[2]>1){markStand(project,scale,cam,1);markStand(project,scale,cam,2);return}
+if(!deck&&stand&&!stand.both)deck=stand.t;if(!deck&&stand&&stand.both&&a[2]>1){markStand(project,scale,cam,1);markStand(project,scale,cam,2);return}
 let flying=cam.kind==='in',k=flying?s.k:!seat?stand?.k||hoverZone:0
 if(!k)return
 let t=deck||(flying?s.t:stand?.t||1),progress=flying?cam.progress:0
@@ -930,7 +930,7 @@ function billUpdate(){refresh();el('cmp').textContent='შედარება 
 let extra=preview&&!basket.includes(key(preview))&&!taken(preview)?preview:null
 let amount=total()+(extra?cost(extra):0),qty=basket.length+Number(!!extra)
 el('sum').textContent=amount+' ₾';el('qty').textContent=qty+' ბილეთი';el('proceed').disabled=!qty;el('proceed').textContent=!qty?'აირჩიე ადგილი':!u?'შესვლა და გაგრძელება':extra?'გაფორმება · '+amount+' ₾':'გაგრძელება'
-el('items').innerHTML=(preview?'<div class=seatChoice>'+receipt(preview)+'<small class=rating>'+areaInfo(preview)+' · '+scoreSeat(preview)+'/10 · მოდელის მიხედვით</small><button class="active" onclick="togglePlace(key(preview))">'+(basket.includes(key(preview))?'ამოღება':'კალათაში დამატება')+'</button> <button onclick="rememberView()">'+(comparisons.some(v=>v.p===preview)?'− შედარებიდან':'+ შედარება')+'</button></div><button id=miniPitch onclick="returnMap()"></button>':'<button id=miniPitch hidden></button>')+(basket.length?'<button onclick="cart()">კალათა და გაზიარება</button> <b>ჯავშანი · <span id=countdown>'+timer()+'</span></b>'+basket.map((x,i)=>'<p><button style="float:right" onclick="togglePlace(basket['+i+'])">×</button>'+labelSeat(unpack(x))+' · '+cost(unpack(x))+' ₾<br><small>'+arenas[unpack(x).m][1]+'</small></p>').join(''):preview?'':'<small>აირჩიე ტრიბუნა 3D მოდელზე ან მიუთითე ადგილი ზემოთ.</small>')
+el('items').innerHTML=(preview?'<div class=seatChoice>'+receipt(preview)+'<button class=rating onclick="seatReviews(key(preview))">'+areaInfo(preview)+' · '+scoreSeat(preview)+'/10 · მოდელი · შეფასებები ↗</button><button class="active" onclick="togglePlace(key(preview))">'+(basket.includes(key(preview))?'ამოღება':'კალათაში დამატება')+'</button> <button onclick="rememberView()">'+(comparisons.some(v=>v.p===preview)?'− შედარებიდან':'+ შედარება')+'</button></div><button id=miniPitch onclick="returnMap()"></button>':'<button id=miniPitch hidden></button>')+(basket.length?'<button onclick="cart()">კალათა და გაზიარება</button> <b>ჯავშანი · <span id=countdown>'+timer()+'</span></b>'+basket.map((x,i)=>'<p><button style="float:right" onclick="togglePlace(basket['+i+'])">×</button>'+labelSeat(unpack(x))+' · '+cost(unpack(x))+' ₾<br><small>'+arenas[unpack(x).m][1]+'</small></p>').join(''):preview?'':'<small>აირჩიე ტრიბუნა 3D მოდელზე ან მიუთითე ადგილი ზემოთ.</small>')
 }
 function paint(){
 if(shopEl.hidden)return
@@ -1005,7 +1005,7 @@ if(models[j]||!window.DecompressionStream)return
 try{let data=Uint8Array.from(atob(packed[j]),x=>x.charCodeAt(0))
 models[j]=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
 if(m===j&&!shopEl.hidden)draw()}catch(e){console.warn(e)}}
-function buy(j){stand=null;flight++;choose(j);$('gameHeading').textContent=a[1];sectorMenu();launchSale();tour();prepare(j)}
+function buy(j){shopEl.classList.remove('evening');$('lightMode').textContent='☾';$('lightMode').setAttribute('aria-pressed','false');stand=null;flight++;choose(j);$('gameHeading').textContent=a[1];sectorMenu();launchSale();tour();prepare(j)}
 function playerCard(id){
 let [name,photo]=id===1?['ვლადიმერ მამუჩაშვილი','https://api.newvision.ge/media/mmumhltv/mamuchashvili.png?width=1200']:['გიორგი კოხრეიძე','https://erovnuliliga.ge/sites/default/files/2026-02/გიორგი%20კოხრეიძე.png']
 show(name,'<div style="background:#111e36;border-radius:18px;overflow:hidden"><img referrerpolicy="no-referrer" style="display:block;max-height:340px;max-width:100%;margin:auto;color:white" src="'+photo+'" alt="'+name+' · ფოტოს სანახავად საჭიროა ინტერნეტი"></div><p>'+clubs[id]+'</p><button class=go onclick="d.close();setClub('+id+')">კლუბის მატჩები</button>')}
@@ -1024,7 +1024,7 @@ function nearby(dir){
 if(!preview)return
 let row=points.filter(p=>p.t===preview.t&&p.r===preview.r&&p.k===preview.k&&!taken(p)&&(!rate||cost(p)===rate))
 return row[row.indexOf(preview)+dir]}
-function viewStatus(){standInfo();if(stand&&!basket.length)$('items').innerHTML='<small>'+(a[2]>1?'🔵 I იარუსი　🟢 II იარუსი<br>ორივე იარუსზე შეგიძლია ადგილის არჩევა.':'აირჩიე სკამი 3D ტრიბუნაზე.')+' ნაცრისფერი სკამები დაკავებულია.</small>';if(!stand)$('orbitNote').textContent='გადაატრიალე სტადიონი · აირჩიე სექტორი';$('sectionNav').hidden=!preview;$('aerial').hidden=!preview&&!stand;
+function viewStatus(){standInfo();if(stand&&!basket.length)$('items').innerHTML='<small>'+(a[2]>1?'აირჩიე იარუსი და შეეხე სკამს.':'აირჩიე სკამი 3D ტრიბუნაზე.')+' ნაცრისფერი სკამები დაკავებულია.</small>';if(!stand)$('orbitNote').textContent='გადაატრიალე სტადიონი · აირჩიე სექტორი';$('sectionNav').hidden=!preview;$('aerial').hidden=!preview&&!stand;
 let visible=!$('view3').hidden
 $('neighbor').hidden=!visible||!preview
 $('orbitNote').hidden=!visible||!!preview

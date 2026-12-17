@@ -71,3 +71,13 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #content #inviteURL{width:100%;padding:12px;margin-bottom:10px}
 #site .venueLine svg{margin:0;width:16px!important}
 #shop .seatChoice button{min-height:35px}
+@media(max-width:700px){
+#site .banner{background-position:center,89% top!important;background-size:100% 100%,auto 68%!important}
+#shop #items .rating{border:0;background:none;color:#1d54b3;text-align:left;padding:2px;font-size:12px;min-height:25px}
+#shop #standBar{top:auto;bottom:9px;right:auto;left:50%;transform:translateX(-50%);translate:none}
+#shop #view3:has(#standBar:not([hidden])) #orbitNote{display:none}
+#shop #bill #items{min-height:0}
+}
+#feedbackForm label{display:grid;margin:12px 0;gap:5px}
+#feedbackForm input{max-width:100%;min-width:0}
+#shop #items button.rating{border:0;background:#edf4ff;color:#164eb1;border-radius:8px;padding:6px;text-align:left}

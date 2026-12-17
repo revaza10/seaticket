@@ -186,3 +186,25 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #d #shirt{width:160px;height:auto;border-radius:16px;justify-self:center}
 #d .fans select{width:100%}
 @media(max-width:560px){#site #page .fanLink,#d .fanLink{font-size:12px;padding:10px;gap:7px}#d .emblem{width:54px;height:78px}#d .prize{gap:10px}}
+#d:has(.market){width:min(700px,96vw)}
+#d .market,#d .voucher{display:grid;gap:13px;grid-template-columns:minmax(0,1fr)}
+#d .market small{color:#53647b;line-height:1.5;font-size:13px}
+#d .market select{width:100%;max-width:100%;margin:0}
+#d .storeHead,#d .marketOpen{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-radius:18px;padding:16px;background:linear-gradient(115deg,#0c2352,#1f60da);color:white}
+#d .storeHead strong{font-size:21px;color:white}
+#d .storeHead button{background:#ffffff20;color:white;font-size:13px;border:1px solid #ffffff44}
+#d .marketOpen small{color:white;font-size:12px}
+#d .cats{display:flex;overflow:auto;gap:6px}
+#d .cats button{white-space:nowrap;padding:9px 12px;font-size:13px}
+#d .cats [aria-pressed=true],#d .product button{background:#225ddd;color:white}
+#d .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(164px,45%),1fr));gap:12px}
+#d .product{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #e1e8f5;border-radius:19px;background:white;min-width:0}
+#d .market svg{display:block;width:100%;height:auto;border-radius:13px;background:linear-gradient(145deg,#f4f8ff,#e4ecf7)}
+#d .single svg{max-width:280px;justify-self:center}
+#d .product strong{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#d .product b{margin-top:auto;color:#184eb5;font-size:14px}
+#d .product button{padding:9px 4px;font-size:13px}
+#d .voucher{padding:20px;background:#eef5ff;border-radius:18px}
+#d .voucher b{font:700 20px monospace;border-top:2px dashed #bacde8;padding-top:12px;letter-spacing:2px}
+#d #orderItem:disabled{opacity:.5}
+@media(max-width:500px){#d:has(.market){padding:14px}#d .products{gap:7px}#d .product{padding:8px}#d .product strong{font-size:13px}#d:has(.market) h2{font-size:18px}}

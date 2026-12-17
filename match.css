@@ -131,3 +131,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #site #posters .fixturePoster:not(.fallback){background-size:cover!important}
 #site #posters .lead h1{font-size:clamp(26px,7vw,36px);margin:10px 0}
 }
+#d .providers button svg{display:block;flex:none;width:26px;height:26px;margin:auto}
+#d .providers button{height:54px;min-width:0}
+#d .identity b{color:#fff;font-size:22px}

@@ -5,13 +5,13 @@ function tip(text){$('demoNotice').textContent=text}
 function passwordForm(mode){
 let reg=mode==='register',forgot=mode==='forgot',reset=mode==='reset'
 let title=reg?'რეგისტრაცია':forgot?'პაროლის აღდგენა':reset?'ახალი პაროლი':'შესვლა'
-show(title,'<form id="loginForm">'+(reset?'':'<label>ელფოსტა<input name=email type=email autocomplete=email required maxlength=200></label>')+(forgot?'':'<label>პაროლი<input name=password type=password autocomplete="'+(reg||reset?'new-password':'current-password')+'" minlength=8 required placeholder="მინიმუმ 8 სიმბოლო"></label><label class=eye><input type=checkbox onchange="this.form.elements.password.type=this.checked?\'text\':\'password\'"> პაროლის ჩვენება</label>')+'<p id=message role=status></p><button class="go wide">'+title+'</button></form>'+(reset?'':'<div class=loginLinks><button onclick="authForm(\''+(reg||forgot?'login':'register')+'\')">'+(reg||forgot?'შესვლა':'ანგარიშის შექმნა')+'</button><button onclick="authForm(\'forgot\')">დამავიწყდა პაროლი</button></div><p>სატესტო სერვისი · ბილეთი სტადიონზე შესვლის უფლებას არ იძლევა.</p>'))
+show(title,'<form id="loginForm">'+(reg?'<label>სახელი<input name=displayName autocomplete=name required maxlength=40 pattern=".*\\S.*"></label>':'')+(reset?'':'<label>ელფოსტა<input name=email type=email autocomplete=email required maxlength=200></label>')+(forgot?'':'<label>პაროლი<input name=password type=password autocomplete="'+(reg||reset?'new-password':'current-password')+'" minlength=8 required placeholder="მინიმუმ 8 სიმბოლო"></label><label class=eye><input type=checkbox onchange="this.form.elements.password.type=this.checked?\'text\':\'password\'"> პაროლის ჩვენება</label>')+'<p id=message role=status></p><button class="go wide">'+title+'</button></form>'+(reset?'':'<div class=loginLinks><button onclick="authForm(\''+(reg||forgot?'login':'register')+'\')">'+(reg||forgot?'შესვლა':'ანგარიშის შექმნა')+'</button><button onclick="authForm(\'forgot\')">დამავიწყდა პაროლი</button></div><p>სატესტო სერვისი · ბილეთი სტადიონზე შესვლის უფლებას არ იძლევა.</p>'))
 $('loginForm').onsubmit=async e=>{
 e.preventDefault()
 let f=e.currentTarget,btn=f.querySelector('button'),msg=$('message'),email=f.elements.email?.value.trim(),password=f.elements.password?.value
 btn.disabled=true;msg.textContent='დაელოდე…'
 try{
-let {data,error}=await (reset?service.auth.updateUser({password}):forgot?service.auth.resetPasswordForEmail(email,{redirectTo:originPage}):reg?service.auth.signUp({email,password,options:{emailRedirectTo:originPage}}):service.auth.signInWithPassword({email,password}))
+let {data,error}=await (reset?service.auth.updateUser({password}):forgot?service.auth.resetPasswordForEmail(email,{redirectTo:originPage}):reg?service.auth.signUp({email,password,options:{data:{full_name:f.elements.displayName.value.trim()},emailRedirectTo:originPage}}):service.auth.signInWithPassword({email,password}))
 if(error){msg.textContent=error.status===429?'ცოტა ხანში სცადე ხელახლა':error.code==='email_not_confirmed'?'დაადასტურე ელფოსტა':mode==='login'?'შეამოწმე ელფოსტა და პაროლი':'მოთხოვნა ვერ შესრულდა. შეამოწმე მონაცემები და სცადე ხელახლა.';return}
 if(forgot||reg&&!data.session){msg.textContent='შეამოწმე ელფოსტა და სპამის საქაღალდე. წერილის მიღების შემთხვევაში გახსენი ბმული.';return}
 resetFlow=false;d.close();await connectOnline()
@@ -26,6 +26,11 @@ if(!signed&&path!=='me')throw Error('signin')
 let {data:out,error}=await (signed?service.rpc('seat_api',{op:path,payload:data}):service.rpc('available_seats'))
 if(error)throw Error(error.code==='42501'?'signin':'offline')
 if(!signed)out.user=null
+else if(out?.user&&(!out.user.name||out.user.name.trim()==='ფანი')){
+const account=r.data.session.user,meta=account?.user_metadata||{}
+const name=[meta.full_name,meta.name,meta.given_name,account?.email?.split('@')[0],out.user.id?.split('@')[0]].find(x=>typeof x==='string'&&x.trim())
+out.user.name=name?.trim().slice(0,40)||''
+}
 return out
 }
 async function reloadSeats(){
@@ -115,8 +120,8 @@ show('შესვლა ან რეგისტრაცია',`<section cla
 <form id="loginForm"><input aria-label="ელფოსტა" placeholder="ელფოსტა" required type=email autocomplete=email name=email maxlength=200><button class="go wide">გაგრძელება</button></form>
 <button class="createLink" onclick="authForm('register')">ახალი ანგარიშის შექმნა</button>
 <div class="divider">ან</div><div class="providers">
-<button onclick="openProvider('google')" aria-label="Google-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><path fill="#4285f4" d="M23.5 12.3q0-1.2-.2-2.3H12v4.6h6.5q-.5 2.2-2.4 3.5v3h3.8q3.6-3.2 3.6-8.8"/></svg>Google</button>
-<button onclick="openProvider('facebook')" aria-label="Facebook-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="white" d="M10 24V14H7v-4h3V8q0-6 7-5v3h-1q-2 0-2 2v2h3l-.6 4H14v10"/></svg>Facebook</button></div><div id="providerInfo" role=status></div></section>`.replace('"/></svg>Google','"/><path fill="#34a853" d="M12 24q4.7 0 7.9-2.9l-3.8-3q-1.6 1.2-4.1 1.2-5 0-6.8-5H1.3v3Q4.7 24 12 24"/><path fill="#fbbc05" d="M5.2 14.3q-.8-2.3 0-4.6v-3H1.3q-2.6 5.3 0 10.6z"/><path fill="#ea4335" d="M12 4.7q2.8 0 4.9 1.9l3.5-3.4Q17 0 12 0 4.7 0 1.3 6.7l3.9 3Q7 4.7 12 4.7"/></svg>Google'))
+<button onclick="openProvider('google')" aria-label="Google-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><path fill="#4285f4" d="M23.5 12.3q0-1.2-.2-2.3H12v4.6h6.5q-.5 2.2-2.4 3.5v3h3.8q3.6-3.2 3.6-8.8"/></svg></button>
+<button onclick="openProvider('facebook')" aria-label="Facebook-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="white" d="M10 24V14H7v-4h3V8q0-6 7-5v3h-1q-2 0-2 2v2h3l-.6 4H14v10"/></svg></button></div><div id="providerInfo" role=status></div></section>`.replace('"/></svg>','"/><path fill="#34a853" d="M12 24q4.7 0 7.9-2.9l-3.8-3q-1.6 1.2-4.1 1.2-5 0-6.8-5H1.3v3Q4.7 24 12 24"/><path fill="#fbbc05" d="M5.2 14.3q-.8-2.3 0-4.6v-3H1.3q-2.6 5.3 0 10.6z"/><path fill="#ea4335" d="M12 4.7q2.8 0 4.9 1.9l3.5-3.4Q17 0 12 0 4.7 0 1.3 6.7l3.9 3Q7 4.7 12 4.7"/></svg>'))
 $('loginForm').onsubmit=e=>{e.preventDefault();authForm('login');$('loginForm').elements.password.focus()}
 }
 async function openProvider(provider){

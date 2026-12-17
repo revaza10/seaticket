@@ -24,7 +24,7 @@ body{background:#090f1b;color:#f4f6fc}#site{max-width:1480px;padding:0 4%}#site 
 </div>
 <div hidden>
 <div class=flex><b>მატჩების კალენდარი</b><input aria-label="თარიღი" type=date id=date onchange="list()"><button onclick="date.value='';list()">ყველა</button></div><div id=matches></div>
-<button id=launch class="wide" style="font-size:18px;padding:16px;margin-bottom:14px" onclick="launchSale()">ბილეთების შეძენა ↗</button><main><article><div style="position:relative"><canvas id=world style="position:absolute;inset:0"></canvas><canvas id=c style="position:relative"></canvas></div><footer><div class=flex><button onclick="overview()">↺ საერთო ხედი</button><button onclick="zoom(.8)">＋</button><button onclick="zoom(1.25)">−</button><b id=mode></b></div><p><small>გადაათრიე ხედის შესაცვლელად · დააწკაპუნე სკამზე · მწვანე — არჩეული, წითელი — გაყიდული</small></p></footer></article>
+<button id=launch class="wide" style="font-size:18px;padding:16px;margin-bottom:14px" onclick="launchSale()">ბილეთების შეძენა ↗</button><main><article><div style="position:relative"><canvas id=world style="position:absolute;inset:0"></canvas><canvas id=c style="position:relative"></canvas></div><footer><div class=flex><button onclick="overview()">↺ საერთო ხედი</button><button onclick="zoom(.8)">＋</button><button onclick="zoom(1.25)">−</button><b id=mode></b></div><p><small>გადაათრიე ხედის შესაცვლელად · დააწკაპუნე სკამზე · მწვანე — ჩემი ბილეთი · იისფერი — კალათაში, წითელი — გაყიდული</small></p></footer></article>
 <aside><small id=venue></small><h3 id=game></h3><button id=fav onclick="saveMatch()"></button><hr>
 <div class=flex><label>იარუსი<select id=tier></select></label><label>სექტორი<select id=sector></select></label><label>რიგი<select id=row></select></label></div>
 <details open><summary>სექტორები და ფასები</summary><div id=sections style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px"></div></details><p>აირჩიე სკამი</p><div id=grid></div><p id=price></p><button class="go wide" onclick="add()">კალათაში დამატება</button><div id=summary></div><div id=notice></div></aside></main>
@@ -69,7 +69,7 @@ body{background:#090f1b;color:#f4f6fc}#site{max-width:1480px;padding:0 4%}#site 
 
 <div id=view3 hidden><button id=lightMode aria-label="საღამოს ფერის ფილტრი" title="საღამოს ფერის ფილტრი" aria-pressed=false onclick="toggleLight(this)">☾</button><div id=standBar hidden><span id=standTitle></span><div id=switchDeck><button onclick="focusStand(stand.k,1,true)">ორივე</button><button onclick="focusStand(stand.k,1,false)">I</button><button onclick="focusStand(stand.k,2,false)">II</button></div></div><div id=pins></div><div id=sectionNav hidden><button onclick="changeSection(-1)" aria-label="წინა სექტორი">‹</button><button onclick="returnMap()">სექტორი <span id=sectionText></span></button><button onclick="changeSection(1)" aria-label="შემდეგი სექტორი">›</button></div><div id=vtools><button id=aerial onclick="tour()">3D ↗</button><button onclick="resetLens()" aria-label="კამერის გასწორება" title="კამერის გასწორება">↺</button><button onclick="returnMap()">← ადგილები</button><button onclick="zoom(.8)">＋</button><button onclick="zoom(1.25)">−</button></div></div>
 </div>
-<div class="mapfoot"><div id=controls><button onclick="scaleMap(1.3)">＋</button><button onclick="scaleMap(.77)">−</button><button onclick="resetMap()">↻</button></div><div id=legend><i style="background:#127aff"></i>თავისუფალი <i style="background:#e71332"></i>გაყიდული <i style="background:#079357"></i>არჩეული <i style="background:#f7b433"></i>დაჯავშნილი</div></div>
+<div class="mapfoot"><div id=controls><button onclick="scaleMap(1.3)">＋</button><button onclick="scaleMap(.77)">−</button><button onclick="resetMap()">↻</button></div><div id=legend><i style="background:#127aff"></i>თავისუფალი <i style="background:#e71332"></i>გაყიდული <i style="background:#00984f"></i>ჩემი ბილეთი <i style="background:#8038dc"></i>კალათაში <i style="background:#f7b433"></i>დაჯავშნილი</div></div>
 </div>
 <div id=bill><div><button style="float:right" onclick="dismiss()">✕</button><div class=matchup></div><h3 id=eventName></h3><small id=meta></small></div>
 <div id=picker><label>სექტორი<select id=zone></select></label><label>რიგი<select id=lineNo></select></label><label>სკამი<select id=chair></select></label><button id=watch onclick="watch()">ხედი სკამიდან ↗</button></div><div id=items aria-live=polite></div><div class=flex><div style="min-width:90px"><b id=sum></b><br><small id=qty></small></div><button class=pay id=proceed onclick="proceedSeat()">გაგრძელება</button></div></div>
@@ -448,7 +448,7 @@ html{scroll-behavior:smooth}
 #shop #map g[role] circle{transition:scale .2s,fill .2s}
 }
 </style><dialog id=d><button style="float:right" onclick="d.close()">✕</button><div id=content></div></dialog>
-<link rel="stylesheet" href="./match.css?v=11"><script src="./supabase.js"></script><script src="./seat.js?v=11"></script><script>
+<link rel="stylesheet" href="./match.css?v=12"><script src="./supabase.js"></script><script src="./seat.js?v=12"></script><script>
 const $=id=>document.getElementById(id), arenas=[
 ['დინამო არენა','დინამო თბილისი — ტორპედო',2,92,55,.9,'#489bea'],
 ['ბათუმი არენა','დინამო ბათუმი — დილა',2,68,46,.63,'#62cbff'],
@@ -466,7 +466,7 @@ const savedData=storageFor('localStorage'),sessionData=storageFor('sessionStorag
 let db={sold:{}},uid,u,basket=[],pending=Promise.resolve(),version=0
 function sync(){ui();if(u){let {name,phone,cards,saved}=u;queue(()=>api('profile',{name,phone,cards,saved}))}}
 function queue(fn){let task=pending.then(fn);pending=task.catch(e=>{if(e.message==='signin'){u=null;uid=null;basket=[];ui();return auth()}show('კავშირი შეფერხდა','<p>განაახლე მონაცემები და გადაამოწმე ბილეთები.</p><button class=go onclick="d.close();connectOnline()">ხელახლა ცდა</button>')});return pending}
-function accept(r){if(JSON.stringify(db.sold)!==JSON.stringify(r.sold))mesh=-1;db.sold=r.sold;locks=r.locks;u=r.user;uid=u?.id;basket=Object.keys(locks).filter(x=>locks[x].owner==='me').sort((a,b)=>locks[a].until-locks[b].until);if(preview&&taken(preview))preview=null;ui()}
+function accept(r){if(JSON.stringify(u?.tickets)!==JSON.stringify(r.user?.tickets)||JSON.stringify(db.sold)!==JSON.stringify(r.sold))mesh=-1;db.sold=r.sold;locks=r.locks;u=r.user;uid=u?.id;basket=Object.keys(locks).filter(x=>locks[x].owner==='me').sort((a,b)=>locks[a].until-locks[b].until);if(preview&&taken(preview))preview=null;ui()}
 function connectOnline(){return queue(reloadSeats)}
 function list(){matches.innerHTML=arenas.map(([v,g],j)=>date.value&&date.value!==day(j)?'':'<button class="'+(m===j?'on':'')+'" onclick="choose('+j+')"><small>'+day(j)+' · 19:00</small><br>'+g+'<br><small>'+v+'</small></button>').join('')||'ამ დღეს მატჩი არ არის'}
 function pos(angle,l,h){let x=Math.sin(angle),z=Math.cos(angle),b=a[5];return [Math.sign(x)*Math.abs(x)**b*(a[3]+l),h,Math.sign(z)*Math.abs(z)**b*(a[4]+l)]}
@@ -476,10 +476,10 @@ let angle=(k-1+(m?(i-10.5)/22:(i-18.5)/38))*Math.PI/6
 points.push({m,t,k,r,i,v:pos(angle,(t-1)*(m?13:19)+r,m?1+(t-1)*7+r*.46:3+(t-1)*10+r*.48)})}
 for(let [el,n] of [[tier,a[2]],[sector,12],[row,m?10:16]]){el.innerHTML=range(n).map(i=>'<option value='+i+'>'+(el===sector?letter(i):i)+'</option>').join('');el.onchange=()=>{s=group().find(p=>!taken(p))||group()[0];overview()}}
 s=points[0];list();overview()}
-const group=()=>points.filter(p=>p.t==tier.value&&p.k==sector.value&&p.r==row.value),taken=p=>busy(p)||db.sold[key(p)]||(p.i*7+p.k+3*p.r+p.t+p.m)%17===0
+const group=()=>points.filter(p=>p.t==tier.value&&p.k==sector.value&&p.r==row.value),taken=p=>mySeat(p)||busy(p)||db.sold[key(p)]||(p.i*7+p.k+3*p.r+p.t+p.m)%17===0
 function overview(){seat=false;yaw=(s.k-1)*Math.PI/6;pitch=.89;dist=(a[3]+a[2]*13)*2.98;fov=1;ui()}
 function pick(p){s=p;tier.value=p.t;sector.value=p.k;row.value=p.r;seat=true;yaw=Math.atan2(p.v[0],p.v[2]);pitch=Math.atan2(p.v[1]+.85,Math.hypot(p.v[0],p.v[2]));fov=.72;ui()}
-function ui(){if(!shopEl.hidden)paint();sectors();venue.textContent=a[0]+' · '+day(m);game.textContent=a[1];fav.textContent=u?.saved.includes(m)?'♥ შენახულია':'♡ შენახვა';account.textContent=u?'პროფილი':'შესვლა';account.title=u?.name||'შესვლა';bag.textContent='კალათა · '+basket.length;grid.innerHTML=group().map((p,i)=>'<button '+(taken(p)?'disabled style="opacity:1;background:'+stockColor(p,blue)+';color:white"':'')+' class="'+(basket.includes(key(p))?'on':p===s?'go':'')+'" onclick="pick(group()['+i+'])">'+p.i+'</button>').join('');price.innerHTML='სკამი '+s.i+' · <b>'+cost(s)+' ₾</b><br><small>სექტორის ფასი · '+spanPrice(s)+' ₾</small>';notice.textContent=taken(s)?'დაკავებულია':'';draw()}
+function ui(){if(!shopEl.hidden)paint();sectors();venue.textContent=a[0]+' · '+day(m);game.textContent=a[1];fav.textContent=u?.saved.includes(m)?'♥ შენახულია':'♡ შენახვა';account.textContent=u?'პროფილი':'შესვლა';account.title=u?.name||'შესვლა';bag.textContent='კალათა · '+basket.length;grid.innerHTML=group().map((p,i)=>'<button '+(taken(p)?'disabled style="opacity:1;background:'+stockColor(p,blue)+';color:white"':'')+' class="'+(basket.includes(key(p))?'on':p===s?'go':'')+'" onclick="pick(group()['+i+'])">'+p.i+'</button>').join('');price.innerHTML='სკამი '+s.i+' · <b>'+cost(s)+' ₾</b><br><small>სექტორის ფასი · '+spanPrice(s)+' ₾</small>';notice.textContent=mySeat(s)?'შენი ბილეთი':taken(s)?'დაკავებულია':'';draw()}
 const ctx=c.getContext('2d')
 function draw(){if(!c.clientWidth||!c.clientHeight)return
 let cam=currentPose();$('view3').classList.toggle('landing',cam.kind==='in'&&cam.progress<.8);let eye=cam.eye,scale=transit?.id===flight?1:1.5
@@ -499,7 +499,7 @@ for(let sign of [-1,1]){let x=sign*52.5;box(x,-20,36*sign,20,white,true);box(x,-
 }markStand(project,scale,cam);pins(project,W,H);hits=[];if(stand&&real){if(cam.kind!=='stand'||cam.progress>.88)showChairs(project,scale);return}if(real&&seat){mode.textContent='Seat View · '+labelSeat(s);return}
 for(let p of stand?stand.group:points){let [x,y,z]=project(p.v);if(z<1||x<0||y<0||x>W||y>H||seat&&p===s)continue;hits.push({x,y,z,p})}
 hits.sort((a,b)=>b.z-a.z)
-for(let {x,y,z,p} of hits){if(real)continue;let w=Math.min(90,F/z*1.18);ctx.fillStyle=busy(p)?'#f7b433':taken(p)?'#e71332':basket.includes(key(p))?'#079357':p===s?'#ffdc50':p.k===s.k&&p.t===s.t?'#73ffd1':(p.i+p.r)%5?a[6]:'#d3e9fa';ctx.fillRect(x-w/2,y-w*.35,w,w*.7)}
+for(let {x,y,z,p} of hits){if(real)continue;let w=Math.min(90,F/z*1.18);ctx.fillStyle=mySeat(p)?'#00984f':busy(p)?'#f7b433':taken(p)?'#e71332':basket.includes(key(p))?'#8038dc':p===s?'#ffdc50':p.k===s.k&&p.t===s.t?'#73ffd1':(p.i+p.r)%5?a[6]:'#d3e9fa';ctx.fillRect(x-w/2,y-w*.35,w,w*.7)}
 if(false)for(let k of range(12)){let [x,y,z]=project(pos((k-1)*Math.PI/6,a[2]*13+5,10));if(z>0){ctx.fillStyle='#fff';ctx.font='bold 18px Arial';ctx.fillText(letter(k),x-5,y)}}
 mode.textContent=(seat?'Seat View':'3D')+' · '+letter(s.k)+' / '+s.t+' / '+s.r+' / '+s.i}
 function zoom(q){moveCamera(currentPose(),'lens',245,()=>{if(stand)fov=Math.max(.75,Math.min(4,fov/q));else if(seat)fov=Math.max(.45,Math.min(3,fov/q));else dist=Math.max(48,Math.min(380,dist*q))})}
@@ -507,7 +507,7 @@ c.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.91)}
 c.onpointerdown=e=>{if(stand&&transit?.id===flight&&transit.kind==='stand')return;flight++;c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch,stand?.panX||0,stand?.panY||0]}
 c.onpointerleave=()=>{if(stand&&!drag){hoverChair=null;standInfo();draw()}}
 c.onpointermove=e=>{if(!drag){if(stand&&transit?.id!==flight){let p=findChair(e);if(p!==hoverChair){hoverChair=p;standInfo();draw()}}return;}if(stand){let unit=32/(Math.min(c.clientWidth,c.clientHeight*1.6)*pose().fov);stand.panX=Math.max(-stand.width/2,Math.min(stand.width/2,drag[4]-(e.clientX-drag[0])*unit));stand.panY=Math.max(-10,Math.min(10,drag[5]+(e.clientY-drag[1])*unit));draw();return}yaw=drag[2]-(e.clientX-drag[0])*.007;pitch=Math.max(seat?-.8:.16,Math.min(1.54,drag[3]-(e.clientY-drag[1])*.006));draw()}
-c.onpointerup=e=>{if(!shopEl.hidden&&seat){drag=null;return}if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){let best=18,p;for(let h of hits){let r=Math.hypot(h.x-e.offsetX*c.width/c.clientWidth,h.y-e.offsetY*c.height/c.clientHeight);if(r<best){best=r;p=h.p}}if(stand)p=findChair(e);if(p&&!stand)focusStand(p.k,p.t);else if(p&&!taken(p))jump(p);else if(p)announce('ადგილი დაკავებულია');else notice.textContent='დაკავებულია'}drag=null}
+c.onpointerup=e=>{if(!shopEl.hidden&&seat){drag=null;return}if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5){let best=18,p;for(let h of hits){let r=Math.hypot(h.x-e.offsetX*c.width/c.clientWidth,h.y-e.offsetY*c.height/c.clientHeight);if(r<best){best=r;p=h.p}}if(stand)p=findChair(e);if(p&&!stand)focusStand(p.k,p.t);else if(p&&!taken(p))jump(p);else if(p)announce(mySeat(p)?'ეს ადგილი უკვე შენია':'ადგილი დაკავებულია');else notice.textContent='დაკავებულია'}drag=null}
 c.onpointercancel=()=>drag=null;window.onresize=draw
 // QR version 1-L, byte mode, mask 0
 function qr(id){
@@ -628,15 +628,18 @@ blockShape(city,x,-2,z,19+Math.sin(j)*4,6+Math.abs(i*17+j*5)%21,18)}
 for(let [shape,col] of [[ground,[.82,.85,.89]],[city,[.95,.96,.98]],[paving,[.67,.73,.78]],[lawn,[.32,.59,.46]],[trees,[.29,.52,.42]]])addPart(new Float32Array(shape),col)
 }
 for(let p of doc.meshes[0].primitives)addPart(raw(p.material),color(p.material))
-let groups=doc.meshes.map(()=>[[],[]]),redSeats=[]
+let groups=doc.meshes.map(()=>[[],[]]),redSeats=[],greenSeats=[]
+let ownedCoords=new Set(points.filter(mySeat).map(p=>modelCoord(p.v)))
 let soldCoords=new Set(points.filter(p=>db.sold[key(p)]||(!busy(p)&&taken(p))).map(p=>modelCoord(p.v)))
 for(let node of doc.nodes.slice(1)){
 let [x,y,z]=node.translation,b=node.rotation[1],near=seat&&((x-s.v[0])**2+(z-s.v[2])**2+(y-s.v[1])**2<180)
-;(soldCoords.has(modelCoord(node.translation))?redSeats:groups[node.mesh][near?1:0]).push(x,y,z,1-2*b*b,2*b*node.rotation[3])}
+;(ownedCoords.has(modelCoord(node.translation))?greenSeats:soldCoords.has(modelCoord(node.translation))?redSeats:groups[node.mesh][near?1:0]).push(x,y,z,1-2*b*b,2*b*node.rotation[3])}
 let shell=[],foot=[]
 blockShape(shell,0,-.05,-.04,.63,.077,.53)
 blockShape(shell,0,0,.185,.6,.56,.055,.115)
 blockShape(foot,0,-.4,0,.12,.36,.16)
+addPart(new Float32Array(shell),[0,.89,.32],greenSeats)
+addPart(new Float32Array(foot),[.17,.21,.25],greenSeats)
 addPart(new Float32Array(shell),[1,.016,.04],redSeats)
 addPart(new Float32Array(foot),[.17,.21,.25],redSeats)
 for(let i=1;i<groups.length;i++){
@@ -793,7 +796,7 @@ if(z<.5||x<0||y<0||x>c.width||y>c.height)continue
 hits.push({x,y,z,p})
 let active=p===hoverChair
 let radius=Math.min(4,Math.max(1,c.clientWidth/(m?285:420)))*Math.min(fov,1.5)
-ctx.fillStyle=stockColor(p,active?'#ffba17':p.t===2?'#00899e':'#1266e8');if(taken(p))radius*=1.38
+ctx.fillStyle=stockColor(p,active?'#ffba17':p.t===2?'#00899e':'#1266e8');if(mySeat(p))radius=Math.max(5,radius*1.8);else if(taken(p))radius*=1.38
 ctx.strokeStyle=active?'#fff':'#ffffffbf';ctx.lineWidth=active?2:1
 ctx.beginPath();ctx.arc(x/scale,y/scale,active?radius*1.42:radius,0,2*Math.PI);ctx.fill();ctx.stroke()
 if(false){ctx.fillStyle='white';ctx.font='bold 9px Arial';ctx.textAlign='center';ctx.fillText(p.i,x/scale,y/scale+3)}
@@ -806,7 +809,7 @@ if(!stand)return
 $('standTitle').textContent='სექტორი '+(stand.both?'':stand.t)+letter(stand.k)
 $('switchDeck').hidden=a[2]<2
 $('switchDeck').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('deckActive',i===(stand.both?0:stand.t)))
-$('orbitNote').textContent=hoverChair?labelSeat(hoverChair)+' · '+(busy(hoverChair)?'დაჯავშნილია':taken(hoverChair)?'გაყიდულია':cost(hoverChair)+' ₾'):'დააჭირე თავისუფალ სკამს'
+$('orbitNote').textContent=hoverChair?labelSeat(hoverChair)+' · '+(mySeat(hoverChair)?'შენი ბილეთი':busy(hoverChair)?'დაჯავშნილია':taken(hoverChair)?'გაყიდულია':cost(hoverChair)+' ₾'):'დააჭირე თავისუფალ სკამს'
 }
 
 let hoverZone=0
@@ -947,7 +950,7 @@ out='<path d="M280 542Q460 562 640 542" stroke="#438561" stroke-width="4" fill="
 points.forEach((p,n)=>{if(p.t!==block.t||p.k!==block.k)return
 let x=460+(p.i-(ni+1)/2)*810/ni,y=64+(nr-p.r)*486/nr-30*((x-460)/410)**2,color=stockColor(p,rate&&cost(p)!==rate?'#354360':blue)
 if(p.i===1)out+=txt(25,y,p.r,16,'#405572')+txt(892,y,cost(p)+'₾',15,rate===cost(p)?blue:'#405572')
-out+='<g role="button" aria-disabled="'+!!taken(p)+'" '+(taken(p)?'style="cursor:not-allowed"':'onclick="inspectSeat('+n+')"')+'><title>'+labelSeat(p)+' · '+(busy(p)?'დაჯავშნილი':taken(p)?'გაყიდული':cost(p)+' ₾')+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(m?17:10)+'" fill="'+color+'"/>'+txt(x,y,p.i,m?14:10)+'</g>'})
+out+='<g role="button" aria-disabled="'+!!taken(p)+'" '+(taken(p)?'style="cursor:not-allowed"':'onclick="inspectSeat('+n+')"')+'><title>'+labelSeat(p)+' · '+(mySeat(p)?'შენი ბილეთი':busy(p)?'დაჯავშნილი':taken(p)?'გაყიდული':cost(p)+' ₾')+'</title><circle cx="'+x+'" cy="'+y+'" r="'+(m?17:10)+'" fill="'+color+'"/>'+txt(x,y,p.i,m?14:10)+'</g>'})
 }
 mapEl.innerHTML='<g id="plot" style="transform-origin:0 0">'+out+'</g>';transformMap();billUpdate();updateMode();viewStatus();locateSeat()
 }
@@ -1019,7 +1022,7 @@ function nearby(dir){
 if(!preview)return
 let row=points.filter(p=>p.t===preview.t&&p.r===preview.r&&p.k===preview.k&&!taken(p)&&(!rate||cost(p)===rate))
 return row[row.indexOf(preview)+dir]}
-function viewStatus(){standInfo();if(stand&&!basket.length)$('items').innerHTML='<small>'+(a[2]>1?'აირჩიე იარუსი და შეეხე სკამს.':'აირჩიე სკამი 3D ტრიბუნაზე.')+' წითელი — გაყიდული · მწვანე — არჩეული · ყვითელი — ჯავშანი.</small>';if(!stand)$('orbitNote').textContent='გადაატრიალე სტადიონი · აირჩიე სექტორი';$('sectionNav').hidden=!preview;$('aerial').hidden=!preview&&!stand;
+function viewStatus(){standInfo();if(stand&&!basket.length)$('items').innerHTML='<small>'+(a[2]>1?'აირჩიე იარუსი და შეეხე სკამს.':'აირჩიე სკამი 3D ტრიბუნაზე.')+' წითელი — გაყიდული · მწვანე — ჩემი ბილეთი · იისფერი — კალათაში · ყვითელი — ჯავშანი.</small>';if(!stand)$('orbitNote').textContent='გადაატრიალე სტადიონი · აირჩიე სექტორი';$('sectionNav').hidden=!preview;$('aerial').hidden=!preview&&!stand;
 let visible=!$('view3').hidden
 $('neighbor').hidden=!visible||!preview
 $('orbitNote').hidden=!visible||!!preview

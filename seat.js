@@ -457,8 +457,9 @@ return `<section class="actual"><div class="actualTop"><h2>ეროვნულ
 }
 function modelCoord(v){return v.map(x=>Math.round(x*10000)).join()}
 function stockColor(p,normal){
+if(mySeat(p))return '#00984f'
 if(db.sold[key(p)])return '#e71332'
-if(basket.includes(key(p)))return '#079357'
+if(basket.includes(key(p)))return '#8038dc'
 if(busy(p))return '#f7b433'
 return taken(p)?'#e71332':normal
 }
@@ -466,3 +467,5 @@ function kitPhoto(i){
 let kit=kitSources[i]
 return `<img class="kitShot" referrerpolicy="no-referrer" src="${kit.img}" alt="${goods[i][0]}" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="kitFallback" hidden>${badge(kit.team)}${kit.team}</div>`
 }
+
+function mySeat(p){return !!u?.tickets?.some(t=>t.x===key(p))}

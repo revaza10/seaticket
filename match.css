@@ -81,3 +81,53 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #feedbackForm label{display:grid;margin:12px 0;gap:5px}
 #feedbackForm input{max-width:100%;min-width:0}
 #shop #items button.rating{border:0;background:#edf4ff;color:#164eb1;border-radius:8px;padding:6px;text-align:left}
+
+#d:has(.authStart,.myPanel,#loginForm){width:min(480px,94vw);padding:clamp(16px,4vw,30px);border-radius:26px}
+#d:has(.authStart,#loginForm) h2{text-align:center;font-size:21px;clear:both}
+#d:has(.authStart,#loginForm) h2:before{content:"seaticket";display:block;color:#215ae2;font:italic 900 31px Arial;margin:0 auto 24px}
+#d:has(.authStart,#loginForm)>button:first-child{position:absolute;right:12px;top:12px;border:none}
+#d .authStart{text-align:center}
+#d .authStart p,#providerInfo,#d .pane p{color:#52607a;font-size:14px;line-height:1.65}
+#d #loginForm input:not([type=checkbox]),#d .myPanel input{width:100%;min-height:50px;border-radius:13px;background:#f8faff;padding:12px;margin:6px 0 14px}
+#d .wide{width:100%}
+#d .createLink,#d .myPanel footer button{background:none;color:#215ae2;border:0;font-size:14px}
+.providers,.myPanel nav,.identity,.myPanel footer,.divider{display:flex;align-items:center;gap:10px}
+#d .providers button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:8px;background:#fff}
+#d .providers button:hover{background:#f2f6ff;border-color:#86aaff}
+.divider{margin:6px 0 18px;color:#738095;font-size:13px}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:#dee5ef}
+#providerInfo:not(:empty){margin-top:14px}
+.identity{background:#eff5ff;border-radius:18px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+.identity b{background:#235ae2;color:white;border-radius:50%;flex:none;width:46px;line-height:46px;text-align:center;font-size:22px}
+#d .myPanel nav{margin:18px 0;gap:3px;background:#f1f4fa;padding:4px;border-radius:14px}
+#d .myPanel nav button{flex:1;border:none;color:#456;background:transparent;font-size:13px;padding:9px 3px}
+#d .myPanel nav button[aria-pressed=true]{background:white;color:#1355cc;box-shadow:0 2px 8px #16325219}
+#d .myPanel footer{margin-top:20px;border-top:1px solid #e3e7ed;justify-content:space-between;gap:2px;flex-wrap:wrap}
+#d .myPanel footer button{font-size:12px;padding:10px 2px}
+#d .myPanel footer button:last-child{color:#b32842}
+#site #posters{display:grid;position:relative;overflow:hidden;border-radius:24px;isolation:isolate;touch-action:pan-y pinch-zoom;background:#071326}
+#posters .frame{grid-area:1/1;min-width:0;transition:opacity .6s,transform .75s}
+#posters .frame[inert]{opacity:0;pointer-events:none;transform:scale(1.045)}
+#site #posters .banner{height:100%;margin:0;padding-inline:7%;padding-bottom:48px}
+#site #posters .fixturePoster:not(.fallback){background:radial-gradient(ellipse at 77% 45%,var(--glow),transparent 52%),linear-gradient(105deg,#071326 50%,#12305a)}
+.theme1{--glow:#277dc8}.theme2{--glow:#138570}
+#posters .fixturePoster img{position:absolute;right:5%;bottom:0;width:44%;height:97%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 10px 25px #06132766);z-index:-1}
+#site #posters .fixturePoster h1{font-size:clamp(29px,4vw,66px);line-height:1.22}
+#site #posters :is(.prev,.next){position:absolute;top:48%;left:1%;border:0;background:#ffffffde;color:#122039;border-radius:50%;width:40px;height:40px;min-height:0;padding:0;font:28px/38px Arial}
+#site #posters .next{left:auto;right:1%}
+#site #posters .dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;background:#071326a8;border-radius:30px}
+#site #posters .dots button{display:grid;place-items:center;min-height:0;width:28px;height:30px;padding:0;background:none;border:0;color:white;font-size:12px}
+.dots button:not(:last-child):after{content:"";background:#ffffff70;border-radius:10px;width:7px;height:7px}
+.dots button[aria-pressed=true]:not(:last-child):after{width:20px;background:white}
+@media(max-width:760px){
+#site #posters .banner{padding:0 0 50px;align-items:end;min-height:440px}
+#site #posters .lead{padding:30px 16px 4px;width:100%;background:linear-gradient(transparent,#071326 26%)}
+#site #posters .fixturePoster img{width:88%;height:62%;bottom:auto;top:0}
+#site #posters :is(.prev,.next){top:24%}
+}
+@media(prefers-reduced-motion:reduce){#posters .frame{transition:none}}
+@media(max-width:760px){
+#site #posters .banner{height:auto!important;min-height:440px!important;max-height:none}
+#site #posters .fixturePoster:not(.fallback){background-size:cover!important}
+#site #posters .lead h1{font-size:clamp(26px,7vw,36px);margin:10px 0}
+}

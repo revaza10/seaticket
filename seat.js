@@ -2,7 +2,7 @@ const service=window.supabase?.createClient('https://teujuxvhmdiffluxmfca.supaba
 let signed=false,ready=false,refreshing=false,resetFlow=location.hash.includes('type=recovery'),invitation=new URLSearchParams(location.search).get('invite')
 const originPage='https://revaza10.github.io/seaticket/'
 function tip(text){$('demoNotice').textContent=text}
-function authForm(mode='login'){
+function passwordForm(mode){
 let reg=mode==='register',forgot=mode==='forgot',reset=mode==='reset'
 let title=reg?'რეგისტრაცია':forgot?'პაროლის აღდგენა':reset?'ახალი პაროლი':'შესვლა'
 show(title,'<form id="loginForm">'+(reset?'':'<label>ელფოსტა<input name=email type=email autocomplete=email required maxlength=200></label>')+(forgot?'':'<label>პაროლი<input name=password type=password autocomplete="'+(reg||reset?'new-password':'current-password')+'" minlength=8 required placeholder="მინიმუმ 8 სიმბოლო"></label><label class=eye><input type=checkbox onchange="this.form.elements.password.type=this.checked?\'text\':\'password\'"> პაროლის ჩვენება</label>')+'<p id=message role=status></p><button class="go wide">'+title+'</button></form>'+(reset?'':'<div class=loginLinks><button onclick="authForm(\''+(reg||forgot?'login':'register')+'\')">'+(reg||forgot?'შესვლა':'ანგარიშის შექმნა')+'</button><button onclick="authForm(\'forgot\')">დამავიწყდა პაროლი</button></div><p>სატესტო სერვისი · ბილეთი სტადიონზე შესვლის უფლებას არ იძლევა.</p>'))
@@ -106,3 +106,68 @@ await send(+f.elements.stars.value,src)
 }catch{status.textContent='სცადე მცირე ზომის JPG ან PNG ფოტო'}finally{btn.disabled=false}}
 await send()
 }
+
+const playerImages=["https://api.newvision.ge/media/mmumhltv/mamuchashvili.png?width=1200","https://erovnuliliga.ge/sites/default/files/2026-02/გიორგი%20კოხრეიძე.png"]
+function authForm(mode){
+const previous=$('loginForm')?.elements.email?.value||''
+if(mode){passwordForm(mode);if($('loginForm').elements.email)$('loginForm').elements.email.value=previous;return}
+show('შესვლა ან რეგისტრაცია',`<section class="authStart"><p>გააგრძელე ელფოსტით ან აირჩიე ანგარიში</p>
+<form id="loginForm"><input aria-label="ელფოსტა" placeholder="ელფოსტა" required type=email autocomplete=email name=email maxlength=200><button class="go wide">გაგრძელება</button></form>
+<button class="createLink" onclick="authForm('register')">ახალი ანგარიშის შექმნა</button>
+<div class="divider">ან</div><div class="providers">
+<button onclick="openProvider('google')" aria-label="Google-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><path fill="#4285f4" d="M23.5 12.3q0-1.2-.2-2.3H12v4.6h6.5q-.5 2.2-2.4 3.5v3h3.8q3.6-3.2 3.6-8.8"/></svg>Google</button>
+<button onclick="openProvider('facebook')" aria-label="Facebook-ით გაგრძელება"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877f2"/><path fill="white" d="M10 24V14H7v-4h3V8q0-6 7-5v3h-1q-2 0-2 2v2h3l-.6 4H14v10"/></svg>Facebook</button></div><div id="providerInfo" role=status></div></section>`.replace('"/></svg>Google','"/><path fill="#34a853" d="M12 24q4.7 0 7.9-2.9l-3.8-3q-1.6 1.2-4.1 1.2-5 0-6.8-5H1.3v3Q4.7 24 12 24"/><path fill="#fbbc05" d="M5.2 14.3q-.8-2.3 0-4.6v-3H1.3q-2.6 5.3 0 10.6z"/><path fill="#ea4335" d="M12 4.7q2.8 0 4.9 1.9l3.5-3.4Q17 0 12 0 4.7 0 1.3 6.7l3.9 3Q7 4.7 12 4.7"/></svg>Google'))
+$('loginForm').onsubmit=e=>{e.preventDefault();authForm('login');$('loginForm').elements.password.focus()}
+}
+async function openProvider(provider){
+const info=$('providerInfo'),popup=window.open('about:blank','_blank','popup,width=520,height=690')
+info.textContent='მიმდინარეობს დაკავშირება…'
+try{
+if(popup){popup.opener=null;popup.sessionStorage.setItem('seatPopup',Date.now())}
+const settings=await fetch(service.supabaseUrl+'/auth/v1/settings',{headers:{apikey:service.supabaseKey}}).then(r=>{if(!r.ok)throw Error();return r.json()})
+if(!settings.external[provider]){popup?.close();info.textContent=(provider==='google'?'Google':'Facebook')+'-ით შესვლა ჯერ არ არის ჩართული. გამოიყენე ელფოსტა.';return}
+const {data,error}=await service.auth.signInWithOAuth({provider,options:{redirectTo:originPage,skipBrowserRedirect:true,queryParams:provider==='google'?{prompt:'select_account'}:{}}})
+if(error)throw error
+if(!popup)return location.assign(data.url)
+popup.location.replace(data.url)
+info.textContent='დაასრულე შესვლა გახსნილ ფანჯარაში.'
+let tries=0
+const timer=setInterval(async()=>{
+const {data}=await service.auth.getSession()
+if(data.session){clearInterval(timer);if(info.isConnected)d.close();await connectOnline()}
+else if(++tries>300||popup.closed&&tries>3){clearInterval(timer);info.textContent='შესვლა არ დასრულდა.'}
+},1000)
+}catch{popup?.close();info.textContent='დაკავშირება ვერ მოხერხდა. სცადე ხელახლა.'}
+}
+if(Date.now()-Number(sessionStorage.getItem('seatPopup'))<360000){
+sessionStorage.removeItem('seatPopup')
+service?.auth.getSession().then(r=>{if(r.data.session)window.close()})
+}
+function profile(tab=0){
+if(!u)return auth()
+const panes=[`<label>სახელი<input id=nm maxlength=40 value="${esc(u.name)}"></label><label>ტელეფონი<input type=tel id=phone maxlength=24 value="${esc(u.phone||'')}"></label><button class="go wide" onclick="editUser()">ცვლილებების შენახვა</button>`,
+u.saved.filter(j=>catalog[j]).map(j=>'<button class=wide onclick="detailsPage('+j+');d.close()">'+catalog[j].title+'</button>').join('')||'<p>ჯერ არცერთი მატჩი არ შეგინახავს.</p>',
+'<p>სატესტო ბარათები · თანხა არ ჩამოგეჭრება</p>'+cards()]
+show('ჩემი პროფილი',`<section class="myPanel"><div class="identity"><b>${esc((u.name||'ფ')[0])}</b><div><strong>${esc(u.name)}</strong><br><small>${esc(uid)}</small></div></div>
+<button class="go wide" onclick="historyView()">ჩემი ბილეთები · ${u.tickets.length}</button>
+<nav>${['პროფილი','რჩეულები','ბარათები'].map((t,i)=>'<button aria-pressed="'+(i===tab)+'" onclick="profile('+i+')">'+t+'</button>').join('')}</nav>
+<div class="pane">${panes[tab]}</div><footer><button onclick="passport()">პასპორტი</button><button onclick="guestHistory()">სტუმრის არქივი</button><button onclick="logOut()">გასვლა</button></footer></section>`)
+}
+let posterIndex=0,posterPaused=false,posterNext=0,posterStart
+function posters(first){
+const slides=[first,...[1,2].map(j=>{
+let game=catalog[j]
+return `<div class="banner fixturePoster theme${j}"><img alt="" referrerpolicy="no-referrer" src="${playerImages[2-j]}" onerror="this.hidden=true;this.parentElement.classList.add('fallback')"><div class="lead"><div class=tag>ეროვნული ლიგა · 2027</div><h1>${game.teams[0]}<br><span>${game.teams[1]}</span></h1><p>${game.date} · ${game.time}<br>${game.place}</p><button class=primary onclick="buy(${j})">ადგილის არჩევა →</button></div></div>`
+})]
+return `<section id="posters" aria-label="გამორჩეული მატჩები" ontouchstart="posterStart=event.touches[0].clientX" ontouchend="swipePoster(event)">${slides.map((x,i)=>'<div class="frame" '+(i===posterIndex?'':'inert')+'>'+x+'</div>').join('')}
+<button class="prev" aria-label="წინა" onclick="slideTo(posterIndex-1)">‹</button><button class="next" aria-label="შემდეგი" onclick="slideTo(posterIndex+1)">›</button>
+<div class="dots">${slides.map((x,i)=>'<button aria-label="სლაიდი '+(i+1)+'" aria-pressed="'+(i===posterIndex)+'" onclick="slideTo('+i+')"></button>').join('')}<button aria-label="ავტომატური გადართვა" aria-pressed="${!posterPaused}" onclick="posterPaused=!posterPaused;this.textContent=posterPaused?'▶':'Ⅱ';this.setAttribute('aria-pressed',!posterPaused)">${posterPaused?'▶':'Ⅱ'}</button></div></section>`
+}
+function swipePoster(e){let dx=e.changedTouches[0].clientX-posterStart;if(Math.abs(dx)>55)slideTo(posterIndex-Math.sign(dx))}
+function slideTo(i){
+posterIndex=(i+3)%3;posterNext=Date.now()+6500
+document.querySelectorAll('#posters .frame').forEach((x,j)=>{x.toggleAttribute('inert',j!==posterIndex);document.querySelectorAll('#posters .dots button')[j].setAttribute('aria-pressed',j===posterIndex)})
+}
+posterPaused=matchMedia('(prefers-reduced-motion: reduce)').matches
+posterNext=Date.now()+6500
+setInterval(()=>{let el=$('posters');if(el&&!posterPaused&&!document.hidden&&!d.open&&shopEl.hidden&&Date.now()>posterNext&&!el.matches(':hover')&&!el.querySelector('.frame:focus-within'))slideTo(posterIndex+1)},500)

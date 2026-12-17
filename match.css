@@ -134,3 +134,27 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #d .providers button svg{display:block;flex:none;width:26px;height:26px;margin:auto}
 #d .providers button{height:54px;min-width:0}
 #d .identity b{color:#fff;font-size:22px}
+
+#d .wallet{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#d .wallet p{font-size:14px;color:#52627b;line-height:1.6;margin:0}
+#d .wallet .plastic{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:16px;border-radius:20px;padding:20px;color:white;background:linear-gradient(115deg,#081f58,#275ce0);box-shadow:0 7px 18px #152e681f}
+#d .wallet .p1{background:linear-gradient(115deg,#171e33,#474058)}
+#d .plastic:after{content:"";position:absolute;z-index:-1;width:185px;height:185px;right:-68px;top:20px;border:30px solid #ffffff13;box-shadow:0 0 0 30px #ffffff0c,0 0 0 60px #ffffff09;border-radius:50%}
+#d .plastic header,#d .walletRow{position:static;display:flex;align-items:center;justify-content:space-between;gap:6px;background:none;border:none;padding:0;flex-wrap:wrap;box-shadow:none}
+#d .plastic header strong{color:white;font:italic 800 22px Arial}
+#d .plastic small{font-size:12px;background:#ffffff20;color:white;padding:5px 10px;border-radius:30px}
+#d .plastic i{width:33px;height:24px;border-radius:6px;background:linear-gradient(120deg,#d3b273,#ffefbc,#c9a662)}
+#d .plastic span{color:white;font:600 clamp(14px,4vw,19px) monospace;white-space:nowrap}
+#d .walletRow strong{color:#1e53be}
+#d .walletRow button{font-size:13px;min-height:36px;padding:7px 10px}
+#d .wallet label{font-size:14px;margin:0}
+#d .wallet #saveLabel[hidden],#d .wallet :is(#payPreview,#payStatus,#walletStatus):empty{display:none}
+#d .wallet #savePlastic{width:18px;height:18px;vertical-align:middle;accent-color:#225bea}
+#d .wallet :is(#card,#recipient){max-width:100%;margin:6px 0 0;font-size:15px}
+#d #payStatus,#d #walletStatus{font-size:14px;background:#edf4ff;color:#1a458e;padding:12px;border-radius:12px}
+#d .wallet section{margin:0;padding:12px 14px;font-size:14px}
+#d .plastic .funds{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:14px}
+#d .plastic .funds b{font-size:24px;color:white}
+#d #demoCode{font:600 21px monospace;letter-spacing:2px;text-align:center;padding:14px 4px;max-width:100%;border-radius:14px}
+#d .wallet small:not(.plastic small){color:#53647b;line-height:1.55}
+#d .wallet button:disabled{opacity:.55;cursor:not-allowed}

@@ -177,3 +177,114 @@ document.querySelectorAll('#posters .frame').forEach((x,j)=>{x.toggleAttribute('
 posterPaused=matchMedia('(prefers-reduced-motion: reduce)').matches
 posterNext=Date.now()+6500
 setInterval(()=>{let el=$('posters');if(el&&!posterPaused&&!document.hidden&&!d.open&&shopEl.hidden&&Date.now()>posterNext&&!el.matches(':hover')&&!el.querySelector('.frame:focus-within'))slideTo(posterIndex+1)},500)
+
+function walletKey(){return 'seaticket:practice:'+uid}
+function walletRead(){
+  const w=JSON.parse(localStorage.getItem(walletKey())||'{"cards":[]}')
+  if(w.pending&&w.pending.keys.every(k=>u.tickets.some(t=>t.x===k&&!w.pending.old.includes(t.id)))){
+    const c=w.cards.find(c=>c.id===w.pending.id)
+    if(c)c.balance-=w.pending.sum
+    delete w.pending;walletWrite(w)
+  }
+  return w
+}
+function walletWrite(w){localStorage.setItem(walletKey(),JSON.stringify(w))}
+function plastic(c){
+return `<div class="plastic p${c.skin}"><header><strong>seaticket</strong><small>DEMO · სატესტო</small></header><i></i><span>••••　••••　${c.last}</span><div class="funds">ბალანსი <b>${c.balance} ₾</b></div></div>`
+}
+function cards(){
+if(!u)return ''
+let list=walletRead().cards.filter(c=>c.active)
+return '<div class="wallet">'+list.map((c,i)=>plastic(c)+'<div class="walletRow">'+(i?'<button onclick="walletChange('+i+',true)">მთავარ ბარათად არჩევა</button>':'<strong>✓ მთავარი ბარათი</strong>')+'<button onclick="walletChange('+i+',false)">მოხსნა</button></div>').join('')+(list.length?'':'<p>მიაბი პირველი ბარათი და მიიღე 200 ₾ სატესტო ბალანსი.</p>')+'<button class="go wide" onclick="pickPlastic()">＋ ბარათის მიბმა</button><small>ბარათები და ბალანსი ინახება ამ ბრაუზერში, შენს პროფილზე.</small></div>'
+}
+function walletChange(i,primary){
+let w=walletRead(),c=w.cards.filter(x=>x.active)[i]
+if(!c)return profile(2)
+if(primary){w.cards=[c,...w.cards.filter(x=>x!==c)]}
+else {if(!confirm('მოვხსნათ ბარათი • '+c.last+'? იგივე კოდით ბალანსს დაიბრუნებ.'))return;c.active=false}
+walletWrite(w);profile(2)
+}
+function pickPlastic(back=false){
+show('ბარათის მიბმა',`<form class="wallet" id=linkDemo autocomplete=off>
+<div id=sample>${plastic({skin:0,last:'••••',balance:200})}</div>
+<p>მოიფიქრე 12-ციფრიანი სატესტო კოდი ან გამოიყენე გენერატორი. არ შეიყვანო ნამდვილი ბარათის მონაცემები.</p>
+<label>სატესტო კოდი<input id=demoCode type=text inputmode=numeric autocomplete=off required placeholder="1234 5678 9012"></label>
+<button type=button id=generateCode>კოდის გენერირება</button>
+<small>ახალი ბარათის საწყისი ბალანსია 200 ₾. ხელახლა მიბმისას ძველი ნაშთი აღდგება. ბალანსი მხოლოდ ამ ბრაუზერში ინახება.</small>
+<div role=status id=walletStatus></div>
+<button class="wide go">მიბმა</button><button type=button onclick="${back?'checkout()':'profile(2)'}">უკან</button></form>`)
+const input=$('demoCode'),form=$('linkDemo'),status=$('walletStatus')
+input.oninput=()=>{
+let n=input.value.replace(/\s/g,'')
+status.textContent=''
+if(!/^\d{0,12}$/.test(n)){input.value='';n='';status.textContent='გამოიყენე მხოლოდ 12 სატესტო ციფრი.'}
+input.value=n.match(/.{1,4}/g)?.join(' ')||''
+$('sample').querySelector('span').textContent='••••　••••　'+n.slice(8).padEnd(4,'•')
+}
+$('generateCode').onclick=()=>{input.value=Array.from(crypto.getRandomValues(new Uint16Array(3)),x=>String(x%10000).padStart(4,'0')).join('');input.oninput()}
+form.onsubmit=async e=>{
+e.preventDefault()
+let code=input.value.replace(/\s/g,'')
+if(!/^\d{12}$/.test(code)){status.textContent='საჭიროა ზუსტად 12 ციფრი.';return}
+let ownerKey=walletKey()
+let id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ownerKey+':'+code))),b=>b.toString(16).padStart(2,'0')).join('')
+if(!form.isConnected||!u||walletKey()!==ownerKey)return
+let w=walletRead(),c=w.cards.find(x=>x.id===id)
+if(c?.active){status.textContent='ეს ბარათი უკვე მიბმულია.';return}
+if(!c&&w.cards.some(x=>x.active&&x.last===code.slice(-4))){status.textContent='ბოლო ოთხი ციფრი უკვე გამოყენებულია. აირჩიე სხვა კოდი.';return}
+c=c||{id,last:code.slice(-4),balance:200,skin:w.cards.length%2}
+c.active=true;w.cards=[c,...w.cards.filter(x=>x.id!==id)]
+try{walletWrite(w)}catch{status.textContent='ბრაუზერში შენახვა ვერ მოხერხდა.';return}
+input.value=''
+back?checkout():profile(2)
+}
+}
+function checkout(){
+refresh();if(!u)return auth();if(!basket.length)return cart()
+const list=walletRead().cards.filter(c=>c.active)
+show('შეკვეთის გაფორმება',`<div class="wallet"><div class="walletRow"><strong>${basket.length} ბილეთი</strong><span>ჯავშანი · <b id=clock>${timer()}</b></span></div>
+${basket.map(x=>'<section>'+desc(unpack(x))+'</section>').join('')}
+${list.length?'<label>სატესტო ბარათი<select id=card onchange="displayPlastic()">'+list.map(c=>'<option value="'+c.id+'">•••• '+c.last+' · '+c.balance+' ₾</option>').join('')+'</select></label><div id=payPreview></div>':''}
+<button onclick="pickPlastic(true)">＋ ბარათის მიბმა</button>
+<label>სატესტო მიმღები<input id=recipient maxlength=32 value="DEMO-GE-001" autocomplete=off></label>
+<div class="walletRow">საკომისიო <b>0 ₾</b></div><div class="walletRow">სულ <strong>${total()} ₾</strong></div>
+<small>თანხა მხოლოდ სატესტო ბალანსს აკლდება. ბილეთი სტადიონზე შესასვლელად არ გამოიყენება.</small>
+<div id=payStatus role=status></div><button id=confirmBuy class="wide go" disabled onclick="pay()">სატესტო გადახდა · ${total()} ₾</button><button class=wide onclick="cart()">კალათაში დაბრუნება</button></div>`)
+$('confirmBuy').dataset.order=basket.join();displayPlastic()
+}
+function displayPlastic(){
+let c=walletRead().cards.find(x=>x.active&&x.id===$('card')?.value)
+if(c)$('payPreview').innerHTML=plastic(c)
+$('confirmBuy').disabled=!c||c.balance<total()
+$('payStatus').textContent=!c?'გადახდისთვის მიაბი სატესტო ბარათი.':c.balance<total()?'ბალანსი არასაკმარისია. გაკლია '+(total()-c.balance)+' ₾.':'გადახდის შემდეგ დაგრჩება '+(c.balance-total())+' ₾'
+}
+function pay(){
+const btn=$('confirmBuy')
+if(!btn||btn.disabled)return
+let to=$('recipient').value.trim(),id=$('card').value,expected=btn.dataset.order,sum=total(),store=walletKey()
+if(!to||/\d{12}/.test(to.replace(/[ -]/g,''))){$('payStatus').textContent='მიუთითე სატესტო მიმღების სახელი.';return}
+btn.disabled=true;$('payStatus').textContent='გადახდა მუშავდება…'
+btn.closest('.wallet').querySelectorAll('input,button,select').forEach(e=>e.disabled=true)
+return exclusive(async()=>{
+async function charge(){
+refresh();if(!u||store!==walletKey()||!expected||expected!==basket.join()||total()!==sum)return cart()
+let w=walletRead(),c=w.cards.find(x=>x.active&&x.id===id)
+if(!c||c.balance<sum)return checkout()
+if(w.pending){let fresh=await api('me');accept(fresh);w=walletRead()
+if(!w.pending||expected!==basket.join())return cart()
+if(w.pending.time>Date.now()-30000){checkout();if($('payStatus'))$('payStatus').textContent='წინა გადახდა მოწმდება. სცადე 30 წამში.';return}}
+w.pending={id,sum,time:Date.now(),keys:[...basket],old:u.tickets.filter(t=>basket.includes(t.x)).map(t=>t.id)}
+walletWrite(w)
+let r=await api('buy',{keys:w.pending.keys,card:'Visa • 4242',to:'•'+c.last+' → '+to})
+accept(r)
+let latest=JSON.parse(localStorage.getItem(store))
+delete latest.pending
+if(r.ok)latest.cards.find(x=>x.id===id).balance-=sum
+localStorage.setItem(store,JSON.stringify(latest))
+if(!r.ok){alert('ჯავშანი შეიცვალა ან ვადა გავიდა. თანხა არ ჩამოჭრილა.');return cart()}
+if(!shopEl.hidden)dismiss()
+historyView('✓ სატესტო გადახდა · '+sum+' ₾ → '+esc(to)+'<br>•••• '+c.last+' · დარჩა '+(c.balance-sum)+' ₾')
+}
+return navigator.locks?navigator.locks.request(store,charge):charge()
+})
+}

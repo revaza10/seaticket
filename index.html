@@ -448,7 +448,7 @@ html{scroll-behavior:smooth}
 #shop #map g[role] circle{transition:scale .2s,fill .2s}
 }
 </style><dialog id=d><button style="float:right" onclick="d.close()">✕</button><div id=content></div></dialog>
-<link rel="stylesheet" href="./match.css?v=5"><script src="./supabase.js"></script><script src="./seat.js?v=5"></script><script>
+<link rel="stylesheet" href="./match.css?v=7"><script src="./supabase.js"></script><script src="./seat.js?v=7"></script><script>
 const $=id=>document.getElementById(id), arenas=[
 ['დინამო არენა','დინამო თბილისი — ტორპედო',2,92,55,.9,'#489bea'],
 ['ბათუმი არენა','დინამო ბათუმი — დილა',2,68,46,.63,'#62cbff'],
@@ -526,19 +526,18 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 function show(title,html){d.scrollTop=0;content.innerHTML='<h2>'+title+'</h2>'+html;if(!d.open)d.showModal()}
 function saveMatch(){if(!u)return auth(false,saveMatch);u.saved=u.saved.includes(m)?u.saved.filter(j=>j!==m):[...u.saved,m];sync()}
 
-function cards(){return u.cards.map((x,i)=>'<p>'+x+' <button onclick="u.cards.splice('+i+',1);sync();profile()">წაშლა</button></p>').join('')+'<select id=testCard><option>Visa • 4242</option><option>Mastercard • 5555</option></select> <button onclick="linkCard(profile)">მიბმა</button>'}
-function linkCard(next){let x=$('testCard').value;if(!u.cards.includes(x))u.cards.push(x);sync();next()}
+
+
 
 const unpack=x=>{let [m,t,k,r,i]=x.split('-').map(Number);return {m,t,k,r,i}},total=()=>basket.reduce((v,x)=>v+cost(unpack(x)),0)
 
-function checkout(){refresh();if(!u)return auth();if(!basket.length)return cart()
-show('შეკვეთის გაფორმება','<p>ჯავშნის ვადა · <b id=clock>'+timer()+'</b></p>'+basket.map(x=>'<section>'+desc(unpack(x))+'</section>').join('')+'<label>სატესტო ბარათი<select id=card>'+[...new Set([...u.cards,"Visa • 4242","Mastercard • 5555"])].map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></label><label>სატესტო მიმღები<input id=recipient maxlength=50 value="DEMO-GE-001"></label><p>თანხა არ ჩამოგეჭრება. სატესტო ბილეთი სტადიონზე შესვლის უფლებას არ იძლევა.</p><button id=confirmBuy class="wide go" onclick="pay()">სატესტო ყიდვა · '+total()+' ₾</button> <button onclick="cart()">კალათაში დაბრუნება</button>')}
+
 async function completePayment(to,card){
 if(!to||!basket.length)return alert('მიუთითე სატესტო მიმღები')
 let sum=total(),r=await api('buy',{keys:basket,card,to});accept(r)
 if(!r.ok){alert('ჯავშანი შეიცვალა ან ვადა გავიდა');return cart()}
-if(!shopEl.hidden)dismiss();historyView('სატესტო გადახდა დასრულდა · '+sum+' ₾ → '+esc(to))}
-function historyView(note=''){if(!u)return auth();show('ჩემი ბილეთები','<b>'+note+'</b><p><button onclick="window.print()">ბეჭდვა / PDF</button></p>'+(u.tickets.map(t=>'<section>DEMO · '+(t.used?'გამოყენებულია':'აქტიური')+'<br><button data-id="'+t.id+'" onclick="downloadTicket(this.dataset.id)">ჩამოტვირთვა</button><br>'+desc(paidSeat(t))+(t.used?'<br><button data-seat="'+t.x+'" onclick="seatReviews(this.dataset.seat,true)">შეფასება და ფოტო</button>':'<br><button data-seat="'+t.x+'" onclick="shareSeat(this.dataset.seat)">გადაცემა</button>')+qr(t.id)+'<center>'+t.id+'</center><small>'+t.time+' · '+t.card+' → '+esc(t.to)+'<br>ტრანზაქცია '+(t.tx||'—')+'</small></section>').join('')||'ჯერ არ შეგიძენია'))}
+if(!shopEl.hidden)dismiss();historyView('✓ სატესტო გადახდა დასრულდა · '+sum+' ₾<br>'+esc(card)+' → '+esc(to))}
+function historyView(note=''){if(!u)return auth();show('ჩემი ბილეთები','<b>'+note+'</b><p><button onclick="window.print()">ბეჭდვა / PDF</button></p>'+(u.tickets.map(t=>'<section>DEMO · '+(t.used?'გამოყენებულია':'აქტიური')+'<br><button data-id="'+t.id+'" onclick="downloadTicket(this.dataset.id)">ჩამოტვირთვა</button><br>'+desc(paidSeat(t))+(t.used?'<br><button data-seat="'+t.x+'" onclick="seatReviews(this.dataset.seat,true)">შეფასება და ფოტო</button>':'<br><button data-seat="'+t.x+'" onclick="shareSeat(this.dataset.seat)">გადაცემა</button>')+qr(t.id)+'<center>'+t.id+'</center><small>'+t.time+' · '+(/^•[0-9]{4} → /.test(t.to)?'Seaticket '+esc(t.to):esc(t.card||'')+' → '+esc(t.to))+'<br>ტრანზაქცია '+(t.tx||'—')+'</small></section>').join('')||'ჯერ არ შეგიძენია'))}
 const owner='me';let locks={}
 function busy(p){let v=locks[key(p)];return v&&v.until>Date.now()&&v.owner!==owner}
 function exclusive(fn){return queue(fn)}
@@ -552,13 +551,6 @@ if(remove&&d.open&&$("clock"))cart()})}
 function add(){return change(key(s))}
 function timer(){let n=Math.max(0,Math.ceil(((locks[basket[0]]?.until||0)-Date.now())/1000));return n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):''}
 function cart(){if(!u)return auth();refresh();show('კალათა',basket.length?'<b>ჯავშნის ვადა <span id=clock>'+timer()+'</span></b>'+basket.map((x,i)=>'<section>'+desc(unpack(x))+' <button data-seat="'+x+'" onclick="shareSeat(this.dataset.seat)">მეგობარმა გადაიხადოს</button> <button onclick="change(basket['+i+'],true)">წაშლა</button></section>').join('')+'<p>'+basket.length+' ბილეთი · საკომისიო 0 ₾</p><button class=go onclick="checkout()">გაფორმება · '+total()+' ₾</button>':'კალათა ცარიელია')}
-async function pay(){
-let btn=$('confirmBuy'),expected=basket.join(),to=$('recipient').value.trim(),card=$('card').value
-if(!to){$('recipient').focus();return}
-if(btn.disabled)return
-btn.disabled=true
-try{await exclusive(async()=>{refresh();if(!expected||expected!==basket.join())return cart()
-await completePayment(to,card)})}finally{btn.disabled=false}}
 function sectors(){
 $('sections').innerHTML=range(12).map(k=>{let p={t:Number(tier.value),k},count=points.filter(v=>v.k===k&&v.t===p.t&&!taken(v)&&!basket.includes(key(v))).length
 return '<button class="'+(k===s.k?'on':'')+'" onclick="sector.value='+k+';sector.onchange()">'+letter(k)+' · '+spanPrice(p)+' ₾<br><small>'+count+' ადგილი</small></button>'}).join('')

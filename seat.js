@@ -310,7 +310,7 @@ if([...groups.values()].some(n=>n>=3))entries.push(['ერთად ტრი�
 const earned=entries.reduce((a,b)=>a+b[1],0),key='seaticket-fan-v1:'+uid
 let owned=[]
 try{owned=JSON.parse(localStorage.getItem(key)||'[]').filter((i,k,l)=>Number.isInteger(i)&&prizes[i]&&l.indexOf(i)===k)}catch{}
-return {earned,entries,owned,key,games:games.size,balance:earned-partnerOrders().reduce((s,o)=>s+goods[o.i][1],0)-owned.reduce((s,i)=>s+prizes[i][3],0)}
+return {earned,entries,owned,key,games:games.size,balance:earned-partnerOrders().reduce((s,o)=>s+orderPoints(o),0)-owned.reduce((s,i)=>s+prizes[i][3],0)}
 }
 function fanStrip(){
 let f=fanStats()
@@ -324,7 +324,7 @@ const items=prizes.map(([symbol,title,desc,price],i)=>{
 let has=f.owned.includes(i),missing=price-f.balance
 return `<div class="prize"><div class="emblem e${i}">${symbol}</div><div><strong>${title}</strong><p>${desc}</p><button ${has?'onclick="usePrize('+i+')"':!u?'onclick="auth()"':missing>0?'disabled':'onclick="confirmPrize('+i+')"'}>${has?['ბილეთები','ფონის შექმნა','პასპორტი'][i]:!u?'შესვლა · '+price+' ქულა':missing>0?price+' ქულა · გაკლია '+missing:price+' ქულა · გაცვლა'}</button></div></div>`
 }).join('')
-const rows=[...f.entries,...partnerOrders().map(o=>[goods[o.i][0],-goods[o.i][1]]),...f.owned.map(i=>[prizes[i][1],-prizes[i][3]])].map(([name,n])=>'<div class="pointRow"><span>'+esc(name)+'</span><b>'+(n>0?'+':'')+n+'</b></div>').join('')
+const rows=[...f.entries,...partnerOrders().map(o=>[goods[o.i][0],-orderPoints(o)]),...f.owned.map(i=>[prizes[i][1],-prizes[i][3]])].map(([name,n])=>'<div class="pointRow"><span>'+esc(name)+'</span><b>'+(n>0?'+':'')+n+'</b></div>').join('')
 show('ერთგულების მაღაზია',`<div class="fans"><div class="fanHero ${f.owned.includes(2)?'gold':''}"><span>SEATICKET　/　2027</span><strong>${f.balance} ქულა</strong><div>${level} · ${f.games} მატჩი</div>${next?'<progress value="'+f.balance+'" max="'+next[3]+'"></progress><small>'+next[0]+' · კიდევ '+(next[3]-f.balance)+' ქულა</small>':''}</div>
 ${note?'<p role=status>'+esc(note)+'</p>':''}
 <button class="marketOpen" onclick="market()">⚽　პარტნიორი მაღაზიები　›<small>ბურთები · მაისურები · აქსესუარები</small></button>${rules}<div class="fanTabs"><button aria-pressed="${!tab}" onclick="fanShop()">ჯილდოები</button><button aria-pressed="${!!tab}" onclick="fanShop(1)">ქულების ისტორია</button></div>
@@ -372,16 +372,19 @@ gateId=unpack(ticket.x).m;validate();$('code').value=id
 }
 
 const partners=['გოლ სპორტი','ტრიბუნა','მეკარის კუთხე']
+const pointsPerGel=40
+const legacyPrices=[200,300,150,250,150,350,100,200]
+function orderPoints(o){return Number.isSafeInteger(o.points)&&o.points>0?o.points:legacyPrices[o.i]}
 const goods=[
- ['ბურთი • Match 05',200,0,'4 5','#1962dc','ბურთები'],
- ['სათამაშო მაისური',300,1,'XS S M L XL XXL','#1557ba','ეკიპირება'],
- ['ქომაგის შარფი',150,1,'','#cb2e44','აქსესუარები'],
- ['მეკარის ხელთათმანები',250,2,'6 7 8 9 10 11','#0f8064','ეკიპირება'],
- ['სავარჯიშო ბურთი',150,0,'3 4 5','#df5325','ბურთები'],
- ['რეტრო მაისური',350,1,'S M L XL XXL','#bb263c','ეკიპირება'],
- ['სპორტული ბოთლი',100,0,'500მლ 750მლ','#147c91','აქსესუარები'],
- ['სავარჯიშო ჩანთა',200,2,'','#293c66','აქსესუარები']
-]
+ ['ბურთი • Match 05',104,0,'4 5','#1962dc','ბურთები'],
+ ['სათამაშო მაისური',99,1,'XS S M L XL XXL','#1557ba','ეკიპირება'],
+ ['ქომაგის შარფი',30,1,'','#cb2e44','აქსესუარები'],
+ ['მეკარის ხელთათმანები',70,2,'6 7 8 9 10 11','#0f8064','ეკიპირება'],
+ ['სავარჯიშო ბურთი',100,0,'3 4 5','#df5325','ბურთები'],
+ ['რეტრო მაისური',90,1,'S M L XL XXL','#bb263c','ეკიპირება'],
+ ['სპორტული ბოთლი',15,0,'800მლ','#147c91','აქსესუარები'],
+ ['სავარჯიშო ჩანთა',26,2,'','#293c66','აქსესუარები']
+].map(([name,gel,...fields])=>[name,gel*pointsPerGel,...fields])
 function goodsArt(i){
 const color=goods[i][4],ball=[0,4].includes(i),shirt=[1,5].includes(i)
 let path=ball?`<circle cx="90" cy="65" r="51" fill="white" stroke="#c3d1df"/><g fill="${color}">${[0,72,144,216,288].map(r=>'<g transform="rotate('+r+' 90 65)"><path d="M90 65V23M68 36L90 22 112 36" fill="none" stroke="#b1bfcd" stroke-width="2"/><path d="M73 17Q90 11 107 17L105 26 90 33 75 26Z"/></g>').join('')}<path d="M90 44 110 59 102 82H78L70 59Z"/></g><circle cx="90" cy="65" r="51" fill="url(#shade${i})"/>`:
@@ -400,13 +403,13 @@ function market(category='ყველა',shop=-1){
 const f=fanStats(),orders=partnerOrders()
 const menu=['ყველა','ბურთები','ეკიპირება','აქსესუარები']
 show('პარტნიორი მაღაზიები',`<div class="market"><div class="storeHead"><strong>✦ ${f.balance} ქულა</strong><button onclick="orderList()">ჩემი შეკვეთები · ${orders.length}</button></div>
-<small>სატესტო კატალოგი · პარტნიორები პირობითია. ნივთები რეალურად არ გაიცემა.</small>
+<small>10 ₾ = 400 ქულა · ფასები მსგავსი ნივთების საცალო ღირებულებითაა გამოთვლილი. პარტნიორები პირობითია. ნივთები რეალურად არ გაიცემა.</small>
 <select aria-label="პარტნიორი მაღაზია" id=partnerFilter><option value="-1">ყველა მაღაზია</option>${partners.map((x,j)=>'<option value="'+j+'" '+(shop===j?'selected':'')+'>'+x+'</option>').join('')}</select>
 <div class="cats">${menu.map((x,j)=>'<button data-filter="'+j+'" aria-pressed="'+(category===x)+'">'+x+'</button>').join('')}</div>
 <div class="products">${goods.map(([name,cost,v,size,col,cat],i)=>{
 if((category!=='ყველა'&&cat!==category)||(shop!==-1&&shop!==v))return ''
 let taken=orders.some(o=>o.i===i)
-return `<div class="product">${goodsArt(i)}<small>${partners[v]}</small><strong>${name}</strong><b>✦ ${cost} ქულა</b><button onclick="${taken?'orderList()':'itemPage('+i+')'}">${taken?'შეძენილია':!u?'შესვლა':f.balance>=cost?'არჩევა':'გაკლია '+(cost-f.balance)}</button></div>`
+return `<div class="product">${goodsArt(i)}<small>${partners[v]}</small><strong>${name}</strong><b>✦ ${cost} ქულა</b><button onclick="${taken?'orderList()':'itemPage('+i+')'}">${taken?'შეძენილია':!u?'შესვლა':f.balance>=cost?'არჩევა':'გაკლია '+(cost-f.balance)+' ქულა'}</button></div>`
 }).join('')||'<p>ამ კატეგორიაში ნივთი არ არის.</p>'}</div><button onclick="fanShop()">← ქულები და ციფრული ჯილდოები</button></div>`)
 $('partnerFilter').onchange=e=>market(category,+e.target.value)
 content.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>market(menu[b.dataset.filter],shop))
@@ -428,7 +431,7 @@ if(!u||fanStats().key!==f.key)return auth()
 let orders=partnerOrders()
 if(orders.some(o=>o.i===i))return orderList()
 if(fanStats().balance<cost)return itemPage(i)
-const o={i,variant,code:'ST-'+crypto.randomUUID().slice(0,8).toUpperCase(),date:new Date().toLocaleDateString('ka-GE')}
+const o={i,variant,points:cost,code:'ST-'+crypto.randomUUID().slice(0,8).toUpperCase(),date:new Date().toLocaleDateString('ka-GE')}
 try{localStorage.setItem('partner-v1:'+uid,JSON.stringify([o,...orders]))}catch{msg.textContent='ვერ შეინახა. ქულები არ დახარჯულა.';return}
 orderList(true)
 }
@@ -437,5 +440,5 @@ return navigator.locks?navigator.locks.request(f.key,run):run()
 }
 function orderList(done=false){
 if(!u)return auth()
-show(done?'✓ შეკვეთა მიღებულია':'ჩემი შეკვეთები',`<div class="market"><strong>დარჩა ${fanStats().balance} ქულა</strong>${partnerOrders().map(o=>`<div class="voucher"><small>DEMO · ${partners[goods[o.i][2]]} · ${esc(o.date)}</small><strong>${goods[o.i][0]} ${esc(o.variant)}</strong><span>${goods[o.i][1]} ქულა</span><b>${esc(o.code)}</b><small>სატესტო ვაუჩერი · ნივთი არ გაიცემა</small></div>`).join('')||'<p>ჯერ არაფერი შეგიძენია.</p>'}<button class="go wide" onclick="market()">მაღაზიაში დაბრუნება</button></div>`)
+show(done?'✓ შეკვეთა მიღებულია':'ჩემი შეკვეთები',`<div class="market"><strong>დარჩა ${fanStats().balance} ქულა</strong>${partnerOrders().map(o=>`<div class="voucher"><small>DEMO · ${partners[goods[o.i][2]]} · ${esc(o.date)}</small><strong>${goods[o.i][0]} ${esc(o.variant)}</strong><span>${orderPoints(o)} ქულა</span><b>${esc(o.code)}</b><small>სატესტო ვაუჩერი · ნივთი არ გაიცემა</small></div>`).join('')||'<p>ჯერ არაფერი შეგიძენია.</p>'}<button class="go wide" onclick="market()">მაღაზიაში დაბრუნება</button></div>`)
 }
